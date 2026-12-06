@@ -191,7 +191,7 @@ function buildDemoResearch(query, searchDepth) {
 
   const reportMarkdown = `## Executive Summary
 
-This is an interactive **Frontend Preview Report** for **"${query}"** running in **${searchDepth === 'advanced' ? 'Deep' : 'Quick'}** mode (${depthCount} preview sources) [1], [2]. Once the \`/server\` API (\`POST /api/research\`) is connected, this exact workspace streams live Tavily web results and \`gemini-2.5-flash\` synthesis directly from your backend [3].
+This is an interactive **Frontend Preview Report** for **"${query}"** running in **${searchDepth === 'advanced' ? 'Deep' : 'Quick'}** mode (${depthCount} preview sources) [1], [2]. Once the \`/server\` API (\`POST /api/research\`) is connected, this exact workspace streams live Tavily web results and \`gemini-3.5-flash-lite\` synthesis directly from your backend [3].
 
 ## Key Findings
 

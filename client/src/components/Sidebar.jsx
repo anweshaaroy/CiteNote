@@ -57,11 +57,11 @@ export default function Sidebar({
   }
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-slate-950 text-slate-200 border-r border-slate-800/80">
+    <div className="flex h-full flex-col bg-[#0E121B] text-slate-200 border-r border-slate-800/80">
       {/* Brand Header */}
-      <div className="flex items-center justify-between px-4 py-4 border-b border-slate-800/80">
+      <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-800/70">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-sm shadow-indigo-500/30">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white ring-1 ring-inset ring-white/15 shadow-xs">
             <BookOpen className="h-4 w-4" />
           </div>
           <div className="min-w-0">
@@ -69,7 +69,7 @@ export default function Sidebar({
               CiteNote
             </h1>
             <p className="truncate text-[11px] text-slate-400">
-              AI Research Notes
+              AI Research Workspace
             </p>
           </div>
         </div>
@@ -85,11 +85,11 @@ export default function Sidebar({
       </div>
 
       {/* Primary Action + Quick Filter */}
-      <div className="p-3.5 space-y-3">
+      <div className="p-3.5 space-y-2.5">
         <button
           type="button"
           onClick={onNewResearch}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-2.5 text-sm font-medium text-white shadow-sm shadow-indigo-950/50 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.99] transition-all cursor-pointer"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-[13px] font-medium text-white ring-1 ring-inset ring-indigo-400/25 shadow-xs hover:bg-indigo-500 active:scale-[0.99] transition-all cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           New Research
@@ -101,8 +101,8 @@ export default function Sidebar({
             type="text"
             value={filterText}
             onChange={(e) => setFilterText(e.target.value)}
-            placeholder="Search saved sessions..."
-            className="w-full rounded-lg border border-slate-800 bg-slate-900/90 py-1.5 pl-8 pr-7 text-xs text-slate-200 placeholder:text-slate-500 focus:border-indigo-500/70 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            placeholder="Filter research history..."
+            className="w-full rounded-lg border border-slate-800/90 bg-slate-900/75 py-1.5 pl-8 pr-7 text-xs text-slate-200 placeholder:text-slate-500 focus:border-indigo-500/70 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
           />
           {filterText && (
             <button
@@ -118,7 +118,7 @@ export default function Sidebar({
       </div>
 
       {/* Session List */}
-      <div className="flex-1 overflow-y-auto px-2.5 pb-3">
+      <div className="custom-scrollbar flex-1 overflow-y-auto px-2.5 pb-3">
         <div className="flex items-center justify-between px-2 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
           <span>History</span>
           <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[10px] text-slate-400">
@@ -159,10 +159,10 @@ export default function Sidebar({
                         onSelectSession(session._id);
                       }
                     }}
-                    className={`group relative flex items-start justify-between gap-2 rounded-xl px-3 py-2.5 text-left transition-all cursor-pointer border ${
+                    className={`group relative flex items-start justify-between gap-2 rounded-lg px-3 py-2.5 text-left transition-all cursor-pointer border ${
                       isActive
-                        ? 'bg-slate-900 border-indigo-500/50 text-white shadow-xs'
-                        : 'border-transparent hover:bg-slate-900/60 hover:border-slate-800 text-slate-300'
+                        ? 'bg-indigo-500/10 border-indigo-500/40 text-white shadow-2xs'
+                        : 'border-transparent hover:bg-slate-800/50 hover:border-slate-800/80 text-slate-300'
                     }`}
                   >
                     <div className="min-w-0 flex-1">
@@ -215,7 +215,7 @@ export default function Sidebar({
           </span>
           <span className="inline-flex items-center gap-1 text-slate-400">
             <Sparkles className="h-3 w-3 text-indigo-400" />
-            Gemini 2.5
+            Gemini 3.5
           </span>
         </div>
       </div>

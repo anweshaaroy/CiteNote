@@ -275,35 +275,46 @@ export default function Home() {
             </div>
           </div>
 
-          {isDemoMode && (
+          {isDemoMode ? (
             <span className="hidden items-center gap-1.5 rounded-full border border-amber-200/90 bg-amber-50 px-3 py-1 text-[11px] font-medium text-amber-800 sm:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
               UI Preview Mode (Mock SSE until backend connects)
             </span>
+          ) : (
+            <div className="hidden items-center gap-2 text-[11px] text-slate-500 sm:flex">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200/90 bg-stone-50 px-2.5 py-1 font-medium text-slate-600">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                Live Retrieval & Synthesis
+              </span>
+            </div>
           )}
         </header>
 
         {/* Main Workspace Canvas */}
         <main
-          className={`flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-9 print:overflow-visible print:p-0 ${
+          className={`custom-scrollbar flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8 print:overflow-visible print:p-0 ${
             isEmptyLanding ? 'bg-grid-subtle' : ''
           }`}
         >
-          <div className="mx-auto max-w-4xl space-y-6 print:max-w-none">
+          <div
+            className={`mx-auto max-w-4xl space-y-6 print:max-w-none ${
+              isEmptyLanding ? 'flex min-h-full flex-col justify-center pb-8' : ''
+            }`}
+          >
             {isEmptyLanding && (
-              <div className="space-y-3 pt-4 text-center sm:pt-8">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white px-3.5 py-1 text-xs font-semibold text-indigo-700 shadow-2xs">
-                  <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
-                  Tavily Live Search • Gemini 2.5 Synthesis
+              <div className="space-y-3.5 text-center">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200/90 bg-white/95 px-3 py-1 text-[11px] font-semibold tracking-wide text-slate-700 shadow-2xs">
+                  <Sparkles className="h-3 w-3 text-indigo-600" />
+                  Tavily Web Search • Gemini 3.5 Synthesis
                 </span>
-                <h2 className="font-serif text-3xl font-semibold tracking-tight text-slate-900 sm:text-5xl leading-[1.15]">
+                <h2 className="mx-auto max-w-2xl font-serif text-3xl font-semibold tracking-tight text-slate-900 sm:text-[42px] leading-[1.16]">
                   Research anything,{' '}
-                  <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
+                  <span className="block bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-600 bg-clip-text text-transparent sm:inline">
                     verified with live sources.
                   </span>
                 </h2>
                 <p className="mx-auto max-w-xl text-sm leading-relaxed text-slate-500 sm:text-[15px]">
-                  Ask a complex question to retrieve real-time web articles, stream a structured Markdown report, and explore inline citations.
+                  Ask a complex question to retrieve real-time web articles, stream a structured Markdown report, and verify every claim with inline citations.
                 </p>
               </div>
             )}

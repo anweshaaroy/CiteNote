@@ -21,6 +21,19 @@ function getSafeHref(url) {
   return /^https?:\/\//i.test(url || '') ? url : '#';
 }
 
+function cleanSnippet(rawSnippet) {
+  return String(rawSnippet || '')
+    .replace(/\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?/g, ' ')
+    .replace(/(?:^|\s)#{1,6}\s+/g, ' ')
+    .replace(/\s*\|+\s*/g, ' · ')
+    .replace(/\s*-{3,}\s*/g, ' ')
+    .replace(/[*_`~]+/g, '')
+    .replace(/(?:\s*·\s*)+/g, ' · ')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^(?:\s*·\s*)+|(?:\s*·\s*)+$/g, '')
+    .trim();
+}
+
 export default function SourceCards({ sources = [], highlightedIndex = null }) {
   if (!sources.length) return null;
 
@@ -33,7 +46,7 @@ export default function SourceCards({ sources = [], highlightedIndex = null }) {
           </span>
           Verified Web Sources ({sources.length})
         </h3>
-        <span className="text-xs text-slate-400">
+        <span className="text-xs text-slate-400 print:hidden">
           Click any card to open source
         </span>
       </div>
@@ -49,6 +62,7 @@ export default function SourceCards({ sources = [], highlightedIndex = null }) {
             typeof source.score === 'number' && source.score > 0
               ? `${Math.round(source.score * 100)}% match`
               : null;
+          const displaySnippet = cleanSnippet(source.snippet);
 
           return (
             <a
@@ -57,7 +71,7 @@ export default function SourceCards({ sources = [], highlightedIndex = null }) {
               href={safeHref}
               target="_blank"
               rel="noopener noreferrer"
-              className={`group flex flex-col justify-between rounded-2xl border bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md ${
+              className={`group flex flex-col justify-between rounded-2xl border bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md print:break-inside-avoid print:rounded-xl print:shadow-none ${
                 isHighlighted
                   ? 'source-card-highlight border-indigo-400 ring-2 ring-indigo-500/20'
                   : 'border-stone-200/90 shadow-2xs'
@@ -93,11 +107,15 @@ export default function SourceCards({ sources = [], highlightedIndex = null }) {
                   {source.title}
                 </h4>
 
-                {source.snippet && (
-                  <p className="line-clamp-3 text-xs leading-relaxed text-slate-600">
-                    {source.snippet}
+                {displaySnippet && (
+                  <p className="line-clamp-3 text-xs leading-relaxed text-slate-600 print:line-clamp-none">
+                    {displaySnippet}
                   </p>
                 )}
+
+                <p className="hidden break-all text-[10px] text-indigo-700 print:block">
+                  {safeHref}
+                </p>
               </div>
             </a>
           );

@@ -7,6 +7,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  FileDown,
   FileText,
   Globe,
   ListTree,
@@ -72,9 +73,9 @@ function getPlainText(node) {
   return '';
 }
 
-function slugifyFilename(text) {
+function slugifyFilename(text, ext = 'md') {
   const slug = slugifyId(text).slice(0, 60);
-  return `${slug || 'research-report'}.md`;
+  return `${slug || 'research-report'}.${ext}`;
 }
 
 function buildExportMarkdown(session) {
@@ -99,6 +100,7 @@ export default function ReportViewer({
   onRefine,
 }) {
   const [copied, setCopied] = useState(false);
+  const [exportingDocx, setExportingDocx] = useState(false);
 
   const sources = useMemo(() => session?.sources || [], [session]);
   const preparedMarkdown = useMemo(
@@ -128,11 +130,22 @@ export default function ReportViewer({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = slugifyFilename(session.query);
+    link.download = slugifyFilename(session.query, 'md');
     document.body.appendChild(link);
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
+  }
+
+  async function handleExportDocx() {
+    if (exportingDocx) return;
+    setExportingDocx(true);
+    try {
+      const { downloadResearchDocx } = await import('../utils/exportDocx');
+      await downloadResearchDocx(session, slugifyFilename(session.query, 'docx'));
+    } finally {
+      setExportingDocx(false);
+    }
   }
 
   function scrollToSection(id) {
@@ -154,10 +167,13 @@ export default function ReportViewer({
     ? `${(session.durationMs / 1000).toFixed(1)}s`
     : null;
 
+  const wordCount = (session.reportMarkdown || '').trim().split(/\s+/).filter(Boolean).length;
+  const readMinutes = Math.max(1, Math.round(wordCount / 220));
+
   return (
-    <section className="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-[0_6px_28px_rgb(0,0,0,0.03)]">
+    <section className="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-[0_6px_28px_rgb(0,0,0,0.03)] print:overflow-visible print:rounded-none print:border-0 print:shadow-none">
       {/* Subtle Top Editorial Accent Strip */}
-      <div className="h-1 w-full bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-500" />
+      <div className="h-1 w-full bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-500 print:hidden" />
 
       {/* Report Header & Export Toolbar */}
       <div className="border-b border-stone-100 px-5 py-5 sm:px-8 sm:py-6">
@@ -197,6 +213,12 @@ export default function ReportViewer({
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5">
                   <FileText className="h-3.5 w-3.5 text-slate-400" />
                   {formattedDate}
+                </span>
+              )}
+
+              {wordCount > 0 && !isStreaming && (
+                <span className="inline-flex items-center rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5 text-slate-500">
+                  ~{readMinutes} min read
                 </span>
               )}
 
@@ -246,26 +268,40 @@ export default function ReportViewer({
               )}
             </button>
 
-            <button
-              type="button"
-              disabled={isStreaming}
-              onClick={() => window.print()}
-              title="Print or Save as PDF"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-2xs hover:bg-stone-50 hover:border-stone-300 disabled:cursor-not-allowed disabled:opacity-50 transition-all cursor-pointer"
-            >
-              <Printer className="h-3.5 w-3.5 text-slate-500" />
-              PDF
-            </button>
+            <div className="inline-flex items-center overflow-hidden rounded-xl border border-stone-200 bg-white shadow-2xs">
+              <button
+                type="button"
+                disabled={isStreaming}
+                onClick={() => window.print()}
+                title="Print or Save as PDF"
+                className="inline-flex items-center gap-1.5 border-r border-stone-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50 transition-colors cursor-pointer"
+              >
+                <Printer className="h-3.5 w-3.5 text-slate-500" />
+                PDF
+              </button>
 
-            <button
-              type="button"
-              disabled={isStreaming}
-              onClick={handleExport}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-medium text-white shadow-2xs hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 transition-all cursor-pointer"
-            >
-              <Download className="h-3.5 w-3.5" />
-              Export .md
-            </button>
+              <button
+                type="button"
+                disabled={isStreaming || exportingDocx}
+                onClick={handleExportDocx}
+                title="Download as Word document (.docx)"
+                className="inline-flex items-center gap-1.5 border-r border-stone-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50 transition-colors cursor-pointer"
+              >
+                <FileDown className="h-3.5 w-3.5 text-indigo-600" />
+                {exportingDocx ? 'Exporting...' : '.docx'}
+              </button>
+
+              <button
+                type="button"
+                disabled={isStreaming}
+                onClick={handleExport}
+                title="Download as Markdown (.md)"
+                className="inline-flex items-center gap-1.5 bg-slate-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-50 transition-colors cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" />
+                .md
+              </button>
+            </div>
           </div>
         </div>
 
@@ -321,7 +357,7 @@ export default function ReportViewer({
                         {children}
                       </button>
                       {matchedSource && (
-                        <span className="pointer-events-none invisible absolute bottom-full left-1/2 z-20 mb-2 w-60 -translate-x-1/2 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-left text-[11px] leading-snug text-slate-100 opacity-0 shadow-lg transition-all group-hover/cite:visible group-hover/cite:opacity-100">
+                        <span className="pointer-events-none invisible absolute bottom-full left-1/2 z-20 mb-2 w-60 -translate-x-1/2 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-left text-[11px] leading-snug text-slate-100 opacity-0 shadow-lg transition-all group-hover/cite:visible group-hover/cite:opacity-100 print:hidden">
                           <span className="block font-semibold text-indigo-300">
                             Source [{indexNum}]
                           </span>
