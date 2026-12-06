@@ -1,7 +1,108 @@
-export default function SourceCards() {
+import { ExternalLink, Link2 } from 'lucide-react';
+
+const BADGE_COLORS = [
+  'bg-indigo-100 text-indigo-700',
+  'bg-violet-100 text-violet-700',
+  'bg-sky-100 text-sky-700',
+  'bg-emerald-100 text-emerald-700',
+  'bg-amber-100 text-amber-700',
+  'bg-rose-100 text-rose-700',
+];
+
+function getHostname(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return 'source';
+  }
+}
+
+function getSafeHref(url) {
+  return /^https?:\/\//i.test(url || '') ? url : '#';
+}
+
+export default function SourceCards({ sources = [], highlightedIndex = null }) {
+  if (!sources.length) return null;
+
   return (
-    <section className="w-full">
-      <p className="text-sm text-slate-500">SourceCards placeholder</p>
+    <section className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+            <Link2 className="h-3.5 w-3.5" />
+          </span>
+          Verified Web Sources ({sources.length})
+        </h3>
+        <span className="text-xs text-slate-400">
+          Click any card to open source
+        </span>
+      </div>
+
+      <div className="grid gap-3.5 sm:grid-cols-2">
+        {sources.map((source) => {
+          const isHighlighted = highlightedIndex === source.index;
+          const safeHref = getSafeHref(source.url);
+          const domain = getHostname(source.url);
+          const initial = domain.charAt(0).toUpperCase() || 'S';
+          const badgeColor = BADGE_COLORS[(source.index - 1) % BADGE_COLORS.length];
+          const matchPercent =
+            typeof source.score === 'number' && source.score > 0
+              ? `${Math.round(source.score * 100)}% match`
+              : null;
+
+          return (
+            <a
+              key={`${source.index}-${source.url}`}
+              id={`source-card-${source.index}`}
+              href={safeHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`group flex flex-col justify-between rounded-2xl border bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md ${
+                isHighlighted
+                  ? 'source-card-highlight border-indigo-400 ring-2 ring-indigo-500/20'
+                  : 'border-stone-200/90 shadow-2xs'
+              }`}
+            >
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-slate-900 px-1.5 text-[11px] font-semibold text-white">
+                      {source.index}
+                    </span>
+                    <span
+                      className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[10px] font-bold ${badgeColor}`}
+                    >
+                      {initial}
+                    </span>
+                    <span className="truncate text-xs font-medium text-slate-500">
+                      {domain}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    {matchPercent && (
+                      <span className="rounded-md bg-stone-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+                        {matchPercent}
+                      </span>
+                    )}
+                    <ExternalLink className="h-3.5 w-3.5 text-slate-300 group-hover:text-indigo-600 transition-colors" />
+                  </div>
+                </div>
+
+                <h4 className="line-clamp-2 text-sm font-semibold leading-snug text-slate-900 group-hover:text-indigo-700 transition-colors">
+                  {source.title}
+                </h4>
+
+                {source.snippet && (
+                  <p className="line-clamp-3 text-xs leading-relaxed text-slate-600">
+                    {source.snippet}
+                  </p>
+                )}
+              </div>
+            </a>
+          );
+        })}
+      </div>
     </section>
   );
 }

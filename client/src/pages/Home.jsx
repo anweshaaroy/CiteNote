@@ -1,17 +1,384 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  AlertCircle,
+  BookOpen,
+  PanelLeftOpen,
+  RotateCcw,
+  Sparkles,
+} from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import SearchBar from '../components/SearchBar';
 import ReportViewer from '../components/ReportViewer';
 import SourceCards from '../components/SourceCards';
+import {
+  deleteResearchById,
+  fetchHistory,
+  fetchResearchById,
+  streamResearch,
+} from '../services/api';
 
 export default function Home() {
+  const [sessions, setSessions] = useState([]);
+  const [activeSession, setActiveSession] = useState(null);
+  const [streamingSession, setStreamingSession] = useState(null);
+  const [query, setQuery] = useState('');
+  const [searchDepth, setSearchDepth] = useState('basic');
+
+  const [isSidebarOpen, setIsSidebarOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
+  const [isLoadingList, setIsLoadingList] = useState(true);
+  const [isLoadingResearch, setIsLoadingResearch] = useState(false);
+  const [loadingStep, setLoadingStep] = useState(null);
+  const [error, setError] = useState(null);
+  const [isDemoMode, setIsDemoMode] = useState(false);
+  const [highlightedSourceIndex, setHighlightedSourceIndex] = useState(null);
+
+  const abortControllerRef = useRef(null);
+  const highlightTimerRef = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadInitialHistory() {
+      try {
+        const { items, isDemo } = await fetchHistory();
+        if (!active) return;
+        setSessions(items);
+        setIsDemoMode(isDemo);
+      } catch (err) {
+        if (!active) return;
+        setError(err.message || 'Failed to load history');
+      } finally {
+        if (active) setIsLoadingList(false);
+      }
+    }
+
+    loadInitialHistory();
+
+    return () => {
+      active = false;
+      abortControllerRef.current?.abort();
+      if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+    };
+  }, []);
+
+  async function refreshHistory() {
+    try {
+      const { items, isDemo } = await fetchHistory();
+      setSessions(items);
+      setIsDemoMode(isDemo);
+    } catch {
+      // Preserve existing list if refresh fails silently
+    }
+  }
+
+  async function runQuery(targetQuery) {
+    const trimmed = targetQuery.trim();
+    if (!trimmed || isLoadingResearch) return;
+
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    setError(null);
+    setActiveSession(null);
+    setStreamingSession({
+      query: trimmed,
+      reportMarkdown: '',
+      sources: [],
+      searchDepth,
+    });
+    setIsLoadingResearch(true);
+    setLoadingStep({ step: 'searching', message: 'Searching web sources...' });
+    setHighlightedSourceIndex(null);
+
+    try {
+      await streamResearch({
+        query: trimmed,
+        searchDepth,
+        signal: controller.signal,
+        onStatus: (statusPayload) => {
+          setLoadingStep(statusPayload);
+        },
+        onSources: ({ sources = [] }) => {
+          setStreamingSession((prev) => (prev ? { ...prev, sources } : prev));
+        },
+        onChunk: ({ text = '' }) => {
+          if (!text) return;
+          setStreamingSession((prev) =>
+            prev
+              ? { ...prev, reportMarkdown: `${prev.reportMarkdown}${text}` }
+              : prev
+          );
+        },
+        onResult: (savedDoc) => {
+          setStreamingSession(null);
+          setActiveSession(savedDoc);
+          setIsDemoMode(Boolean(savedDoc.isDemo));
+          setSessions((prev) => {
+            const withoutDup = prev.filter((item) => item._id !== savedDoc._id);
+            return [
+              {
+                _id: savedDoc._id,
+                query: savedDoc.query,
+                searchDepth: savedDoc.searchDepth,
+                createdAt: savedDoc.createdAt,
+                durationMs: savedDoc.durationMs,
+              },
+              ...withoutDup,
+            ];
+          });
+        },
+      });
+      await refreshHistory();
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        setLoadingStep(null);
+        setStreamingSession(null);
+        return;
+      }
+      setStreamingSession(null);
+      setError(err.message || 'Unable to complete research request.');
+    } finally {
+      setIsLoadingResearch(false);
+      setLoadingStep(null);
+      abortControllerRef.current = null;
+    }
+  }
+
+  function handleCancel() {
+    abortControllerRef.current?.abort();
+    setIsLoadingResearch(false);
+    setLoadingStep(null);
+    setStreamingSession(null);
+  }
+
+  function handleNewResearch() {
+    abortControllerRef.current?.abort();
+    setIsLoadingResearch(false);
+    setLoadingStep(null);
+    setError(null);
+    setStreamingSession(null);
+    setActiveSession(null);
+    setQuery('');
+    setHighlightedSourceIndex(null);
+    if (window.innerWidth < 1024) {
+      setIsSidebarOpen(false);
+    }
+  }
+
+  async function handleSelectSession(id) {
+    if (isLoadingResearch) return;
+    setError(null);
+    setHighlightedSourceIndex(null);
+
+    try {
+      const fullDoc = await fetchResearchById(id);
+      setActiveSession(fullDoc);
+      setQuery(fullDoc.query || '');
+      if (fullDoc.searchDepth) setSearchDepth(fullDoc.searchDepth);
+      if (window.innerWidth < 1024) {
+        setIsSidebarOpen(false);
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to load saved report');
+    }
+  }
+
+  async function handleDeleteSession(id) {
+    setError(null);
+    try {
+      await deleteResearchById(id);
+      setSessions((prev) => prev.filter((item) => item._id !== id));
+      if (activeSession?._id === id) {
+        setActiveSession(null);
+        setQuery('');
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to delete session');
+    }
+  }
+
+  function handleCitationClick(indexNum) {
+    setHighlightedSourceIndex(indexNum);
+    const el = document.getElementById(`source-card-${indexNum}`);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+    highlightTimerRef.current = setTimeout(() => {
+      setHighlightedSourceIndex(null);
+    }, 2000);
+  }
+
+  function handleSelectStarter(promptText) {
+    setQuery(promptText);
+    runQuery(promptText);
+  }
+
+  function handleRefineQuery(targetQuery) {
+    setQuery(targetQuery || '');
+    requestAnimationFrame(() => {
+      const input = document.getElementById('research-query-input');
+      if (input) {
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        input.focus();
+        const len = input.value.length;
+        input.setSelectionRange(len, len);
+      }
+    });
+  }
+
+  const displaySession = streamingSession || activeSession;
+  const isStreamingReport = Boolean(streamingSession && isLoadingResearch);
+  const isEmptyLanding = !displaySession && !isLoadingResearch;
+
   return (
-    <div className="flex min-h-screen">
-      <Sidebar />
-      <main className="flex-1 p-6 space-y-6">
-        <SearchBar />
-        <ReportViewer />
-        <SourceCards />
-      </main>
+    <div className="flex h-screen w-full overflow-hidden bg-[#fafaf9] print:block print:h-auto print:overflow-visible print:bg-white">
+      <div data-no-print="true" className="contents">
+        <Sidebar
+          sessions={sessions}
+          activeId={activeSession?._id}
+          isOpen={isSidebarOpen}
+          isDemoMode={isDemoMode}
+          isLoadingList={isLoadingList}
+          onClose={() => setIsSidebarOpen(false)}
+          onNewResearch={handleNewResearch}
+          onSelectSession={handleSelectSession}
+          onDeleteSession={handleDeleteSession}
+        />
+      </div>
+
+      <div className="flex flex-1 flex-col min-w-0 overflow-hidden print:block print:overflow-visible">
+        {/* Glassmorphic Top Header */}
+        <header
+          data-no-print="true"
+          className="flex h-14 shrink-0 items-center justify-between border-b border-stone-200/80 bg-white/85 px-4 backdrop-blur-md sm:px-6"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            {!isSidebarOpen && (
+              <button
+                type="button"
+                onClick={() => setIsSidebarOpen(true)}
+                aria-label="Open sidebar"
+                className="rounded-lg border border-stone-200 bg-white p-1.5 text-slate-600 shadow-2xs hover:bg-stone-50 hover:text-slate-900 transition-colors cursor-pointer"
+              >
+                <PanelLeftOpen className="h-4 w-4" />
+              </button>
+            )}
+            <div className="flex items-center gap-2 min-w-0">
+              <BookOpen className="h-4 w-4 shrink-0 text-indigo-600 lg:hidden" />
+              <span className="truncate text-sm font-medium text-slate-700">
+                {displaySession ? displaySession.query : 'New Research Session'}
+              </span>
+            </div>
+          </div>
+
+          {isDemoMode && (
+            <span className="hidden items-center gap-1.5 rounded-full border border-amber-200/90 bg-amber-50 px-3 py-1 text-[11px] font-medium text-amber-800 sm:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+              UI Preview Mode (Mock SSE until backend connects)
+            </span>
+          )}
+        </header>
+
+        {/* Main Workspace Canvas */}
+        <main
+          className={`flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-9 print:overflow-visible print:p-0 ${
+            isEmptyLanding ? 'bg-grid-subtle' : ''
+          }`}
+        >
+          <div className="mx-auto max-w-4xl space-y-6 print:max-w-none">
+            {isEmptyLanding && (
+              <div className="space-y-3 pt-4 text-center sm:pt-8">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white px-3.5 py-1 text-xs font-semibold text-indigo-700 shadow-2xs">
+                  <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
+                  Tavily Live Search • Gemini 2.5 Synthesis
+                </span>
+                <h2 className="font-serif text-3xl font-semibold tracking-tight text-slate-900 sm:text-5xl leading-[1.15]">
+                  Research anything,{' '}
+                  <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
+                    verified with live sources.
+                  </span>
+                </h2>
+                <p className="mx-auto max-w-xl text-sm leading-relaxed text-slate-500 sm:text-[15px]">
+                  Ask a complex question to retrieve real-time web articles, stream a structured Markdown report, and explore inline citations.
+                </p>
+              </div>
+            )}
+
+            <div data-no-print="true">
+              <SearchBar
+                query={query}
+                onQueryChange={setQuery}
+                searchDepth={searchDepth}
+                onSearchDepthChange={setSearchDepth}
+                isLoading={isLoadingResearch}
+                loadingStep={loadingStep}
+                hasActiveReport={Boolean(displaySession)}
+                onSubmit={() => runQuery(query)}
+                onCancel={handleCancel}
+                onSelectStarter={handleSelectStarter}
+              />
+            </div>
+
+            {error && (
+              <div className="flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50/90 px-4 py-3.5 text-sm text-rose-900 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-2.5">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                  <span>{error}</span>
+                </div>
+                {query.trim() && !isLoadingResearch && (
+                  <button
+                    type="button"
+                    onClick={() => runQuery(query)}
+                    className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100/60 transition-colors cursor-pointer sm:self-auto"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Retry
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Shimmer Skeleton While Waiting for First Report Token */}
+            {isLoadingResearch && !displaySession?.reportMarkdown && (
+              <div className="space-y-4 rounded-2xl border border-stone-200/80 bg-white p-6 shadow-2xs sm:p-8">
+                <div className="h-7 w-2/3 animate-pulse rounded-lg bg-stone-200/80" />
+                <div className="flex gap-2">
+                  <div className="h-5 w-24 animate-pulse rounded-full bg-stone-100" />
+                  <div className="h-5 w-20 animate-pulse rounded-full bg-stone-100" />
+                </div>
+                <div className="space-y-2.5 pt-4">
+                  <div className="h-4 w-full animate-pulse rounded bg-stone-100" />
+                  <div className="h-4 w-11/12 animate-pulse rounded bg-stone-100" />
+                  <div className="h-4 w-4/5 animate-pulse rounded bg-stone-100" />
+                </div>
+              </div>
+            )}
+
+            {displaySession &&
+              (displaySession.reportMarkdown ||
+                displaySession.sources?.length > 0) && (
+                <div className="space-y-6 pb-10">
+                  {displaySession.reportMarkdown && (
+                    <ReportViewer
+                      session={displaySession}
+                      isStreaming={isStreamingReport}
+                      onCitationClick={handleCitationClick}
+                      onRefine={handleRefineQuery}
+                    />
+                  )}
+                  <SourceCards
+                    sources={displaySession.sources}
+                    highlightedIndex={highlightedSourceIndex}
+                  />
+                </div>
+              )}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
