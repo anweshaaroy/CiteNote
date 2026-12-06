@@ -38,20 +38,20 @@ export default function SourceCards({ sources = [], highlightedIndex = null }) {
   if (!sources.length) return null;
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-700">
+          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
             <Link2 className="h-3.5 w-3.5" />
           </span>
-          Verified Web Sources ({sources.length})
+          Sources ({sources.length})
         </h3>
-        <span className="text-xs text-slate-400 print:hidden">
-          Click any card to open source
+        <span className="text-[11px] text-slate-400 print:hidden">
+          Click to open
         </span>
       </div>
 
-      <div className="grid gap-3.5 sm:grid-cols-2">
+      <div className="custom-scrollbar grid gap-3 sm:grid-cols-2 xl:max-h-[calc(100vh-11rem)] xl:grid-cols-1 xl:overflow-y-auto xl:pr-1 print:max-h-none print:grid-cols-2 print:overflow-visible">
         {sources.map((source) => {
           const isHighlighted = highlightedIndex === source.index;
           const safeHref = getSafeHref(source.url);
@@ -71,16 +71,16 @@ export default function SourceCards({ sources = [], highlightedIndex = null }) {
               href={safeHref}
               target="_blank"
               rel="noopener noreferrer"
-              className={`group flex flex-col justify-between rounded-2xl border bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md print:break-inside-avoid print:rounded-xl print:shadow-none ${
+              className={`group flex flex-col justify-between rounded-2xl border bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-blue-400/70 hover:shadow-md print:break-inside-avoid print:rounded-xl print:shadow-none ${
                 isHighlighted
-                  ? 'source-card-highlight border-indigo-400 ring-2 ring-indigo-500/20'
-                  : 'border-stone-200/90 shadow-2xs'
+                  ? 'source-card-highlight border-blue-600 ring-2 ring-blue-500/20'
+                  : 'border-slate-200/90 shadow-2xs'
               }`}
             >
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-slate-900 px-1.5 text-[11px] font-semibold text-white">
+                    <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#0F172A] px-1.5 text-[11px] font-semibold text-white">
                       {source.index}
                     </span>
                     <span
@@ -95,15 +95,15 @@ export default function SourceCards({ sources = [], highlightedIndex = null }) {
 
                   <div className="flex items-center gap-2 shrink-0">
                     {matchPercent && (
-                      <span className="rounded-md bg-stone-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+                      <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
                         {matchPercent}
                       </span>
                     )}
-                    <ExternalLink className="h-3.5 w-3.5 text-slate-300 group-hover:text-indigo-600 transition-colors" />
+                    <ExternalLink className="h-3.5 w-3.5 text-slate-300 group-hover:text-blue-600 transition-colors" />
                   </div>
                 </div>
 
-                <h4 className="line-clamp-2 text-sm font-semibold leading-snug text-slate-900 group-hover:text-indigo-700 transition-colors">
+                <h4 className="line-clamp-2 text-sm font-semibold leading-snug text-slate-900 group-hover:text-blue-700 transition-colors">
                   {source.title}
                 </h4>
 
@@ -113,7 +113,7 @@ export default function SourceCards({ sources = [], highlightedIndex = null }) {
                   </p>
                 )}
 
-                <p className="hidden break-all text-[10px] text-indigo-700 print:block">
+                <p className="hidden break-all text-[10px] text-blue-700 print:block">
                   {safeHref}
                 </p>
               </div>

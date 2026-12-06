@@ -57,19 +57,19 @@ export default function Sidebar({
   }
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-[#0E121B] text-slate-200 border-r border-slate-800/80">
+    <div className="flex h-full flex-col bg-[#0F172A] text-slate-200 border-r border-slate-800">
       {/* Brand Header */}
-      <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-800/70">
+      <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-800/90">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white ring-1 ring-inset ring-white/15 shadow-xs">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white ring-1 ring-inset ring-white/15 shadow-xs">
             <BookOpen className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <h1 className="truncate text-sm font-semibold tracking-tight text-white">
+            <h1 className="truncate font-serif text-[16px] font-semibold tracking-tight text-white">
               CiteNote
             </h1>
-            <p className="truncate text-[11px] text-slate-400">
-              AI Research Workspace
+            <p className="truncate text-[10px] font-medium uppercase tracking-wider text-slate-400">
+              Research Portal
             </p>
           </div>
         </div>
@@ -77,7 +77,7 @@ export default function Sidebar({
           type="button"
           onClick={onClose}
           aria-label="Collapse sidebar"
-          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800/80 hover:text-white transition-colors cursor-pointer"
+          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
         >
           <PanelLeftClose className="hidden h-4 w-4 lg:block" />
           <X className="h-4 w-4 lg:hidden" />
@@ -89,7 +89,7 @@ export default function Sidebar({
         <button
           type="button"
           onClick={onNewResearch}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-[13px] font-medium text-white ring-1 ring-inset ring-indigo-400/25 shadow-xs hover:bg-indigo-500 active:scale-[0.99] transition-all cursor-pointer"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-3.5 py-2 text-[13px] font-medium text-white ring-1 ring-inset ring-blue-400/25 shadow-xs hover:bg-blue-500 active:scale-[0.99] transition-all cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           New Research
@@ -101,8 +101,8 @@ export default function Sidebar({
             type="text"
             value={filterText}
             onChange={(e) => setFilterText(e.target.value)}
-            placeholder="Filter research history..."
-            className="w-full rounded-lg border border-slate-800/90 bg-slate-900/75 py-1.5 pl-8 pr-7 text-xs text-slate-200 placeholder:text-slate-500 focus:border-indigo-500/70 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            placeholder="Filter research library..."
+            className="w-full rounded-lg border border-slate-800 bg-slate-900/90 py-1.5 pl-8 pr-7 text-xs text-slate-200 placeholder:text-slate-500 focus:border-blue-500/70 focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           />
           {filterText && (
             <button
@@ -119,9 +119,9 @@ export default function Sidebar({
 
       {/* Session List */}
       <div className="custom-scrollbar flex-1 overflow-y-auto px-2.5 pb-3">
-        <div className="flex items-center justify-between px-2 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-          <span>History</span>
-          <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[10px] text-slate-400">
+        <div className="flex items-center justify-between px-2 pb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+          <span>Library</span>
+          <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
             {filteredSessions.length}
           </span>
         </div>
@@ -131,12 +131,12 @@ export default function Sidebar({
             {[1, 2, 3].map((n) => (
               <div
                 key={n}
-                className="h-14 animate-pulse rounded-xl bg-slate-900/80"
+                className="h-14 animate-pulse rounded-xl bg-slate-800/70"
               />
             ))}
           </div>
         ) : filteredSessions.length === 0 ? (
-          <div className="mx-1.5 rounded-xl border border-dashed border-slate-800 px-3 py-8 text-center text-xs text-slate-500">
+          <div className="mx-1.5 rounded-xl border border-dashed border-slate-800 bg-slate-900/40 px-3 py-8 text-center text-xs leading-relaxed text-slate-400">
             {sessions.length === 0
               ? 'No saved reports yet. Start a query to build your library.'
               : 'No matching sessions found.'}
@@ -159,23 +159,23 @@ export default function Sidebar({
                         onSelectSession(session._id);
                       }
                     }}
-                    className={`group relative flex items-start justify-between gap-2 rounded-lg px-3 py-2.5 text-left transition-all cursor-pointer border ${
+                    className={`group relative flex items-start justify-between gap-2 rounded-xl px-3 py-2.5 text-left transition-all cursor-pointer border ${
                       isActive
-                        ? 'bg-indigo-500/10 border-indigo-500/40 text-white shadow-2xs'
-                        : 'border-transparent hover:bg-slate-800/50 hover:border-slate-800/80 text-slate-300'
+                        ? 'bg-slate-800/90 border-slate-700 border-l-[3px] border-l-sky-400 text-white shadow-2xs'
+                        : 'border-transparent hover:bg-slate-800/50 hover:border-slate-800 text-slate-300'
                     }`}
                   >
                     <div className="min-w-0 flex-1">
                       <p className="line-clamp-2 text-xs font-medium leading-snug">
                         {session.query}
                       </p>
-                      <div className="mt-1.5 flex items-center gap-2 text-[11px] text-slate-500">
+                      <div className="mt-1.5 flex items-center gap-2 text-[11px] text-slate-400">
                         <span className="inline-flex items-center gap-1">
                           <Clock className="h-3 w-3" />
                           {formatRelativeTime(session.createdAt)}
                         </span>
                         {session.searchDepth === 'advanced' && (
-                          <span className="inline-flex items-center rounded-md bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-medium text-indigo-300 ring-1 ring-inset ring-indigo-500/30">
+                          <span className="inline-flex items-center rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300 ring-1 ring-inset ring-sky-400/25">
                             Deep
                           </span>
                         )}
@@ -201,20 +201,20 @@ export default function Sidebar({
       </div>
 
       {/* Footer Status */}
-      <div className="border-t border-slate-800/80 bg-slate-950/80 px-4 py-3">
+      <div className="border-t border-slate-800 bg-[#0B1120] px-4 py-3">
         <div className="flex items-center justify-between text-[11px] text-slate-400">
-          <span className="inline-flex items-center gap-2">
+          <span className="inline-flex items-center gap-2 font-medium">
             <span
               className={`h-2 w-2 rounded-full ${
                 isDemoMode
-                  ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.6)]'
-                  : 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]'
+                  ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.5)]'
+                  : 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]'
               }`}
             />
             {isDemoMode ? 'Preview Mode' : 'MongoDB Live'}
           </span>
-          <span className="inline-flex items-center gap-1 text-slate-400">
-            <Sparkles className="h-3 w-3 text-indigo-400" />
+          <span className="inline-flex items-center gap-1 font-medium text-slate-300">
+            <Sparkles className="h-3 w-3 text-sky-400" />
             Gemini 3.5
           </span>
         </div>
@@ -226,10 +226,10 @@ export default function Sidebar({
     <>
       <aside
         className={`hidden lg:block shrink-0 transition-all duration-200 overflow-hidden ${
-          isOpen ? 'w-76' : 'w-0'
+          isOpen ? 'w-64 2xl:w-72' : 'w-0'
         }`}
       >
-        <div className="h-full w-76">{sidebarContent}</div>
+        <div className="h-full w-64 2xl:w-72">{sidebarContent}</div>
       </aside>
 
       {isOpen && (

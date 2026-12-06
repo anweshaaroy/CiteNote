@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   BookOpen,
+  FileText,
   PanelLeftOpen,
   RotateCcw,
-  Sparkles,
 } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import SearchBar from '../components/SearchBar';
@@ -235,7 +235,7 @@ export default function Home() {
   const isEmptyLanding = !displaySession && !isLoadingResearch;
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#fafaf9] print:block print:h-auto print:overflow-visible print:bg-white">
+    <div className="flex h-screen w-full overflow-hidden bg-[#F8FAFC] print:block print:h-auto print:overflow-visible print:bg-white">
       <div data-no-print="true" className="contents">
         <Sidebar
           sessions={sessions}
@@ -254,7 +254,7 @@ export default function Home() {
         {/* Glassmorphic Top Header */}
         <header
           data-no-print="true"
-          className="flex h-14 shrink-0 items-center justify-between border-b border-stone-200/80 bg-white/85 px-4 backdrop-blur-md sm:px-6"
+          className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-md sm:px-6"
         >
           <div className="flex items-center gap-3 min-w-0">
             {!isSidebarOpen && (
@@ -262,59 +262,55 @@ export default function Home() {
                 type="button"
                 onClick={() => setIsSidebarOpen(true)}
                 aria-label="Open sidebar"
-                className="rounded-lg border border-stone-200 bg-white p-1.5 text-slate-600 shadow-2xs hover:bg-stone-50 hover:text-slate-900 transition-colors cursor-pointer"
+                className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 shadow-2xs hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer"
               >
                 <PanelLeftOpen className="h-4 w-4" />
               </button>
             )}
-            <div className="flex items-center gap-2 min-w-0">
-              <BookOpen className="h-4 w-4 shrink-0 text-indigo-600 lg:hidden" />
-              <span className="truncate text-sm font-medium text-slate-700">
-                {displaySession ? displaySession.query : 'New Research Session'}
-              </span>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <BookOpen className="h-4 w-4 shrink-0 text-blue-600 lg:hidden" />
+              <div className="min-w-0">
+                <p className="hidden text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400 sm:block">
+                  CiteNote Portal
+                </p>
+                <span className="block truncate text-xs font-medium text-slate-900 sm:text-[13px]">
+                  {displaySession ? displaySession.query : 'New Research'}
+                </span>
+              </div>
             </div>
           </div>
 
           {isDemoMode ? (
-            <span className="hidden items-center gap-1.5 rounded-full border border-amber-200/90 bg-amber-50 px-3 py-1 text-[11px] font-medium text-amber-800 sm:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-full border border-amber-300/80 bg-amber-50 px-3 py-1 text-[11px] font-medium text-amber-900 sm:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-              UI Preview Mode (Mock SSE until backend connects)
+              UI Preview Mode
             </span>
           ) : (
-            <div className="hidden items-center gap-2 text-[11px] text-slate-500 sm:flex">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200/90 bg-stone-50 px-2.5 py-1 font-medium text-slate-600">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                Live Retrieval & Synthesis
+            <div className="hidden items-center gap-2 text-[11px] sm:flex">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-600">
+                <FileText className="h-3 w-3 text-slate-400" />
+                {sessions.length} Saved {sessions.length === 1 ? 'Report' : 'Reports'}
               </span>
             </div>
           )}
         </header>
 
         {/* Main Workspace Canvas */}
-        <main
-          className={`custom-scrollbar flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8 print:overflow-visible print:p-0 ${
-            isEmptyLanding ? 'bg-grid-subtle' : ''
-          }`}
-        >
+        <main className="custom-scrollbar flex-1 overflow-x-hidden overflow-y-auto px-4 py-6 sm:px-6 sm:py-7 print:overflow-visible print:p-0">
           <div
-            className={`mx-auto max-w-4xl space-y-6 print:max-w-none ${
-              isEmptyLanding ? 'flex min-h-full flex-col justify-center pb-8' : ''
+            className={`mx-auto space-y-6 print:max-w-none ${
+              isEmptyLanding
+                ? 'flex min-h-full max-w-3xl flex-col justify-center pb-10'
+                : 'max-w-[1180px]'
             }`}
           >
             {isEmptyLanding && (
-              <div className="space-y-3.5 text-center">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200/90 bg-white/95 px-3 py-1 text-[11px] font-semibold tracking-wide text-slate-700 shadow-2xs">
-                  <Sparkles className="h-3 w-3 text-indigo-600" />
-                  Tavily Web Search • Gemini 3.5 Synthesis
-                </span>
-                <h2 className="mx-auto max-w-2xl font-serif text-3xl font-semibold tracking-tight text-slate-900 sm:text-[42px] leading-[1.16]">
-                  Research anything,{' '}
-                  <span className="block bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-600 bg-clip-text text-transparent sm:inline">
-                    verified with live sources.
-                  </span>
+              <div className="space-y-2 text-center">
+                <h2 className="font-serif text-3xl font-semibold tracking-tight text-slate-900 sm:text-[38px] leading-tight">
+                  What would you like to research?
                 </h2>
-                <p className="mx-auto max-w-xl text-sm leading-relaxed text-slate-500 sm:text-[15px]">
-                  Ask a complex question to retrieve real-time web articles, stream a structured Markdown report, and verify every claim with inline citations.
+                <p className="mx-auto max-w-xl text-sm leading-relaxed text-slate-500">
+                  Search live web sources, synthesize cited Markdown reports, and manage your research library.
                 </p>
               </div>
             )}
@@ -372,19 +368,25 @@ export default function Home() {
             {displaySession &&
               (displaySession.reportMarkdown ||
                 displaySession.sources?.length > 0) && (
-                <div className="space-y-6 pb-10">
-                  {displaySession.reportMarkdown && (
-                    <ReportViewer
-                      session={displaySession}
-                      isStreaming={isStreamingReport}
-                      onCitationClick={handleCitationClick}
-                      onRefine={handleRefineQuery}
-                    />
+                <div className="grid gap-5 pb-10 xl:grid-cols-[minmax(0,1fr)_310px] 2xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start print:block print:space-y-6">
+                  <div className="min-w-0">
+                    {displaySession.reportMarkdown && (
+                      <ReportViewer
+                        session={displaySession}
+                        isStreaming={isStreamingReport}
+                        onCitationClick={handleCitationClick}
+                        onRefine={handleRefineQuery}
+                      />
+                    )}
+                  </div>
+                  {displaySession.sources?.length > 0 && (
+                    <aside className="xl:sticky xl:top-0 print:static">
+                      <SourceCards
+                        sources={displaySession.sources}
+                        highlightedIndex={highlightedSourceIndex}
+                      />
+                    </aside>
                   )}
-                  <SourceCards
-                    sources={displaySession.sources}
-                    highlightedIndex={highlightedSourceIndex}
-                  />
                 </div>
               )}
           </div>
