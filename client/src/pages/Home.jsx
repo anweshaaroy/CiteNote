@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   BookOpen,
+  ExternalLink,
   FileText,
   PanelLeftOpen,
   RotateCcw,
@@ -296,11 +297,11 @@ export default function Home() {
         </header>
 
         {/* Main Workspace Canvas */}
-        <main className="custom-scrollbar flex-1 overflow-x-hidden overflow-y-auto px-4 py-6 sm:px-6 sm:py-7 print:overflow-visible print:p-0">
+        <main className="custom-scrollbar flex flex-1 flex-col overflow-x-hidden overflow-y-auto px-4 pt-6 pb-4 sm:px-6 sm:pt-7 sm:pb-5 print:block print:overflow-visible print:p-0">
           <div
-            className={`mx-auto space-y-6 print:max-w-none ${
+            className={`mx-auto w-full flex-1 space-y-6 print:max-w-none ${
               isEmptyLanding
-                ? 'flex min-h-full max-w-3xl flex-col justify-center pb-10'
+                ? 'flex max-w-3xl flex-col justify-center pb-6'
                 : 'max-w-[1180px]'
             }`}
           >
@@ -390,6 +391,50 @@ export default function Home() {
                 </div>
               )}
           </div>
+
+          {/* Moderate Portal Footer */}
+          <footer
+            data-no-print="true"
+            className={`mx-auto mt-8 w-full border-t border-slate-200/80 pt-4 pb-1 text-xs text-slate-500 ${
+              isEmptyLanding ? 'max-w-3xl' : 'max-w-[1180px]'
+            }`}
+          >
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
+                  <BookOpen className="h-3.5 w-3.5 text-blue-600" />
+                  CiteNote
+                </span>
+                <span className="text-slate-300">•</span>
+                <span>Grounded AI Research Portal</span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+                <span>Tavily Web Search</span>
+                <span className="text-slate-300">·</span>
+                <span>Gemini 3.5</span>
+                <span className="text-slate-300">·</span>
+                <span>MongoDB Atlas</span>
+                <span className="text-slate-300">·</span>
+                <a
+                  href="https://github.com/anweshaaroy/CiteNote"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-blue-600 transition-colors"
+                >
+                  GitHub
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+            </div>
+
+            <div className="mt-2 flex flex-col gap-1 text-[11px] text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+              <p>
+                Reports are synthesized from live web sources — always verify critical claims against primary citations.
+              </p>
+              <p className="shrink-0">© {new Date().getFullYear()} CiteNote</p>
+            </div>
+          </footer>
         </main>
       </div>
     </div>
