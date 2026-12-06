@@ -3,6 +3,19 @@ const axios = require('axios');
 const TAVILY_SEARCH_URL = 'https://api.tavily.com/search';
 const DEFAULT_TIMEOUT_MS = 20000;
 
+function cleanSnippet(rawSnippet) {
+  return String(rawSnippet || '')
+    .replace(/\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?/g, ' ')
+    .replace(/(?:^|\s)#{1,6}\s+/g, ' ')
+    .replace(/\s*\|+\s*/g, ' · ')
+    .replace(/\s*-{3,}\s*/g, ' ')
+    .replace(/[*_`~]+/g, '')
+    .replace(/(?:\s*·\s*)+/g, ' · ')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^(?:\s*·\s*)+|(?:\s*·\s*)+$/g, '')
+    .trim();
+}
+
 function isSafeHttpUrl(rawUrl) {
   if (typeof rawUrl !== 'string' || !rawUrl.trim()) return false;
   try {
@@ -106,7 +119,7 @@ async function searchSources(query, options = {}) {
     index: idx + 1,
     title: (item.title || '').trim() || new URL(item.url.trim()).hostname,
     url: item.url.trim(),
-    snippet: (item.content || item.snippet || '').trim(),
+    snippet: cleanSnippet(item.content || item.snippet || ''),
     score: typeof item.score === 'number' && Number.isFinite(item.score) ? item.score : 0,
   }));
 }
