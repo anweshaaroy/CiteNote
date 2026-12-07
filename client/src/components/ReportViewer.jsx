@@ -183,15 +183,15 @@ export default function ReportViewer({
       <div className="h-1 w-full bg-gradient-to-r from-blue-600 via-sky-500 to-teal-500 print:hidden" />
 
       {/* Report Header & Export Toolbar */}
-      <div className="border-b border-slate-100 px-5 py-5 sm:px-7 sm:py-6">
-        <div className="space-y-3.5">
-          <h2 className="font-serif text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+      <div className="border-b border-slate-100 px-4 py-4 sm:px-7 sm:py-6">
+        <div className="space-y-3">
+          <h2 className="font-serif text-[22px] font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
             {session.query}
           </h2>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
             {/* Metadata Pill Strip */}
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600 sm:gap-2 sm:text-xs">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-medium">
                 <Globe className="h-3.5 w-3.5 text-blue-600" />
                 {sources.length} sources
@@ -365,7 +365,7 @@ export default function ReportViewer({
       </div>
 
       {/* Rendered GFM Markdown Prose */}
-      <div className="px-5 py-6 sm:px-7 sm:py-7">
+      <div className="px-4 py-5 sm:px-7 sm:py-7">
         <article className="prose prose-slate max-w-none prose-headings:scroll-mt-20 prose-headings:font-semibold prose-headings:tracking-tight prose-h2:mt-8 prose-h2:mb-3 prose-h2:border-b prose-h2:border-slate-100 prose-h2:pb-2 prose-h2:text-[19px] prose-h3:text-base prose-h3:text-slate-800 prose-p:leading-[1.75] prose-p:text-slate-700 prose-li:leading-[1.7] prose-li:text-slate-700 prose-strong:text-slate-900 prose-blockquote:rounded-r-xl prose-blockquote:border-l-blue-600 prose-blockquote:bg-blue-50/40 prose-blockquote:py-1 prose-blockquote:pr-4 prose-th:bg-slate-50 prose-th:px-3.5 prose-th:py-2.5 prose-th:text-slate-800 prose-td:border-t prose-td:border-slate-100 prose-td:px-3.5 prose-td:py-2.5 prose-code:rounded-md prose-code:bg-slate-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[13px] prose-code:font-normal prose-code:text-blue-950 prose-code:before:content-none prose-code:after:content-none">
           <Markdown
             remarkPlugins={[remarkGfm]}

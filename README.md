@@ -9,7 +9,6 @@
 **AI-Powered Research Portal with Real-Time Web Retrieval, Streaming Synthesis & Citation Verification**
 
 [![Live Demo](https://img.shields.io/badge/%F0%9F%9A%80_Live_Demo-cite--note.vercel.app-2563EB?style=for-the-badge&logo=vercel&logoColor=white)](https://cite-note.vercel.app)
-[![Backend API](https://img.shields.io/badge/API-citenote.onrender.com-0D9488?style=for-the-badge&logo=render&logoColor=white)](https://citenote.onrender.com/api/health)
 
 [![React](https://img.shields.io/badge/React-19.3-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8.4-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev/)
@@ -315,10 +314,10 @@ CiteNote/
 
 ## 🌐 Live Deployment
 
-| Service | Platform | Live URL |
+| Service | Platform | Details / Live Link |
 | :--- | :--- | :--- |
 | **Frontend Portal** | Vercel | [https://cite-note.vercel.app](https://cite-note.vercel.app) |
-| **Backend API & SSE** | Render | [https://citenote.onrender.com/api/health](https://citenote.onrender.com/api/health) |
+| **Backend API & SSE** | Render | Express 5 + SSE API (`citenote.onrender.com`) |
 | **Database** | MongoDB Atlas | Cloud-hosted cluster (`Research` collection) |
 
 > **Note:** On the Render Free tier, the backend spins down after 15 minutes of inactivity, so the very first request after idle time may take ~30–50 seconds to wake up.

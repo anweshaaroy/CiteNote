@@ -284,15 +284,19 @@ export default function Home() {
           </div>
 
           {isDemoMode ? (
-            <span className="hidden items-center gap-1.5 rounded-full border border-amber-300/80 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900 sm:inline-flex">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/80 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-900 sm:px-3 sm:text-xs">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-              UI Preview Mode
+              <span className="sm:hidden">Preview</span>
+              <span className="hidden sm:inline">UI Preview Mode</span>
             </span>
           ) : (
-            <div className="hidden items-center gap-2 text-xs sm:flex">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-medium text-slate-600">
+            <div className="flex shrink-0 items-center gap-2 text-xs">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-600 sm:px-3">
                 <FileText className="h-3.5 w-3.5 text-slate-400" />
-                {sessions.length} Saved {sessions.length === 1 ? 'Report' : 'Reports'}
+                <span>{sessions.length}</span>
+                <span className="hidden sm:inline">
+                  Saved {sessions.length === 1 ? 'Report' : 'Reports'}
+                </span>
               </span>
             </div>
           )}
@@ -300,9 +304,9 @@ export default function Home() {
 
         {/* Main Workspace Canvas */}
         <main className="custom-scrollbar flex flex-1 flex-col overflow-x-hidden overflow-y-auto print:block print:overflow-visible print:p-0">
-          <div className="flex-1 px-3.5 pt-4 pb-4 sm:px-6 sm:pt-5 sm:pb-4 print:p-0">
+          <div className="flex-1 px-3 pt-3.5 pb-4 sm:px-6 sm:pt-5 sm:pb-4 print:p-0">
             <div
-              className={`mx-auto w-full space-y-5 print:max-w-none ${
+              className={`mx-auto w-full space-y-4 sm:space-y-5 print:max-w-none ${
                 isEmptyLanding
                   ? 'flex min-h-full max-w-3xl flex-col justify-center pb-1'
                   : 'max-w-[1180px]'
@@ -399,22 +403,31 @@ export default function Home() {
           {/* Full-Width Moderate Portal Footer */}
           <footer
             data-no-print="true"
-            className="mt-auto w-full shrink-0 border-t border-slate-200/90 bg-white/85 px-4 py-4 text-[13px] text-slate-500 backdrop-blur-sm sm:px-6"
+            className="mt-auto w-full shrink-0 border-t border-slate-200/90 bg-white/90 px-4 py-4 text-center text-xs text-slate-500 backdrop-blur-sm sm:px-6 sm:text-left sm:text-[13px]"
           >
-            <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-2">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex flex-wrap items-center gap-2.5">
+            <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-2.5 sm:gap-2">
+              <div className="flex flex-col items-center gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start sm:gap-2.5">
                   <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900">
                     <BookOpen className="h-4 w-4 text-blue-600" />
                     CiteNote
                   </span>
                   <span className="text-slate-300">•</span>
                   <span className="text-slate-600">
-                    Grounded AI Research Portal
+                    AI Research Portal
                   </span>
+                  <a
+                    href="https://github.com/anweshaaroy/CiteNote"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 hover:border-blue-300 hover:text-blue-600 transition-colors sm:hidden"
+                  >
+                    GitHub
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[13px] text-slate-500">
+                <div className="hidden flex-wrap items-center gap-x-3.5 gap-y-1 text-[13px] text-slate-500 sm:flex">
                   <span>Tavily Web Search</span>
                   <span className="text-slate-300">·</span>
                   <span>Gemini 3.5</span>
@@ -433,9 +446,9 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="flex flex-col gap-1 border-t border-slate-100 pt-2 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
-                <p>
-                  Reports are synthesized from live web sources — always verify critical claims against primary citations.
+              <div className="flex flex-col items-center gap-1 border-t border-slate-100 pt-2 text-[11.5px] text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:text-xs">
+                <p className="max-w-md sm:max-w-none">
+                  Synthesized from live web sources — verify critical claims against primary citations.
                 </p>
                 <p className="shrink-0 font-medium text-slate-500">
                   © {new Date().getFullYear()} CiteNote · Built by Anwesha Roy
