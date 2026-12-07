@@ -68,7 +68,7 @@ export default function Sidebar({
             <h1 className="truncate font-serif text-[17px] font-semibold tracking-tight text-white">
               CiteNote
             </h1>
-            <p className="truncate text-[10.5px] font-medium uppercase tracking-wider text-slate-400">
+            <p className="truncate text-[10.5px] font-semibold uppercase tracking-wider text-sky-300">
               Research Portal
             </p>
           </div>

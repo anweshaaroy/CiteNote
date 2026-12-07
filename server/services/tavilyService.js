@@ -10,9 +10,11 @@ function cleanSnippet(rawSnippet) {
     .replace(/\s*\|+\s*/g, ' · ')
     .replace(/\s*-{3,}\s*/g, ' ')
     .replace(/[*_`~]+/g, '')
+    .replace(/^(?:目錄|目次|Table of Contents|Skip to (?:main )?content)\s*[:：·\-–]?\s*/i, '')
     .replace(/(?:\s*·\s*)+/g, ' · ')
+    .replace(/\s*·\s*[-–—•]+\s*/g, ' · ')
     .replace(/\s{2,}/g, ' ')
-    .replace(/^(?:\s*·\s*)+|(?:\s*·\s*)+$/g, '')
+    .replace(/^(?:\s*[·\-–—•]+\s*)+|(?:\s*[·\-–—•]+\s*)+$/g, '')
     .trim();
 }
 

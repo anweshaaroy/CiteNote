@@ -27,13 +27,15 @@ function linkifyCitations(markdown, sourceCount) {
     .map((segment, idx) => {
       if (idx % 2 === 1) return segment;
 
-      return segment.replace(/\[(\d+(?:\s*,\s*\d+)*)\](?!\()/g, (match, nums) => {
-        const parts = nums.split(',').map((n) => Number(n.trim()));
-        if (parts.some((n) => !Number.isInteger(n) || n < 1 || n > sourceCount)) {
-          return match;
-        }
-        return parts.map((n) => `[${n}](#source-${n})`).join(' ');
-      });
+      return segment
+        .replace(/\[(\d+(?:\s*,\s*\d+)*)\](?!\()/g, (match, nums) => {
+          const parts = nums.split(',').map((n) => Number(n.trim()));
+          if (parts.some((n) => !Number.isInteger(n) || n < 1 || n > sourceCount)) {
+            return match;
+          }
+          return parts.map((n) => `[${n}](#source-${n})`).join(' ');
+        })
+        .replace(/(\[\d+\]\(#source-\d+\))\s+([,.;:!?])/g, '$1$2');
     })
     .join('');
 }
@@ -101,6 +103,7 @@ export default function ReportViewer({
 }) {
   const [copied, setCopied] = useState(false);
   const [exportingDocx, setExportingDocx] = useState(false);
+  const [exportedType, setExportedType] = useState(null);
 
   const sources = useMemo(() => session?.sources || [], [session]);
   const preparedMarkdown = useMemo(
@@ -135,6 +138,8 @@ export default function ReportViewer({
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
+    setExportedType('md');
+    setTimeout(() => setExportedType((prev) => (prev === 'md' ? null : prev)), 2000);
   }
 
   async function handleExportDocx() {
@@ -143,6 +148,8 @@ export default function ReportViewer({
     try {
       const { downloadResearchDocx } = await import('../utils/exportDocx');
       await downloadResearchDocx(session, slugifyFilename(session.query, 'docx'));
+      setExportedType('docx');
+      setTimeout(() => setExportedType((prev) => (prev === 'docx' ? null : prev)), 2000);
     } finally {
       setExportingDocx(false);
     }
@@ -222,6 +229,16 @@ export default function ReportViewer({
                 </span>
               )}
 
+              {sources.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('sources-section')}
+                  className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 font-medium text-blue-700 hover:bg-blue-100 transition-colors cursor-pointer xl:hidden"
+                >
+                  Jump to Sources ↓
+                </button>
+              )}
+
               {isStreaming && (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 font-semibold text-blue-700">
                   <span className="h-1.5 w-1.5 rounded-full bg-blue-600 animate-pulse" />
@@ -233,7 +250,7 @@ export default function ReportViewer({
             {/* Export & Refine Actions */}
             <div
               data-no-print="true"
-              className="flex flex-wrap shrink-0 items-center gap-2"
+              className="flex w-full flex-wrap items-center gap-2 sm:w-auto"
             >
               {onRefine && (
                 <button
@@ -286,8 +303,17 @@ export default function ReportViewer({
                   title="Download as Word document (.docx)"
                   className="inline-flex items-center gap-1.5 border-r border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 transition-colors cursor-pointer"
                 >
-                  <FileDown className="h-3.5 w-3.5 text-blue-600" />
-                  {exportingDocx ? 'Exporting...' : '.docx'}
+                  {exportedType === 'docx' ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      Saved!
+                    </>
+                  ) : (
+                    <>
+                      <FileDown className="h-3.5 w-3.5 text-blue-600" />
+                      {exportingDocx ? 'Exporting...' : '.docx'}
+                    </>
+                  )}
                 </button>
 
                 <button
@@ -297,8 +323,17 @@ export default function ReportViewer({
                   title="Download as Markdown (.md)"
                   className="inline-flex items-center gap-1.5 bg-[#0F172A] px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50 transition-colors cursor-pointer"
                 >
-                  <Download className="h-3.5 w-3.5" />
-                  .md
+                  {exportedType === 'md' ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      Saved!
+                    </>
+                  ) : (
+                    <>
+                      <Download className="h-3.5 w-3.5" />
+                      .md
+                    </>
+                  )}
                 </button>
               </div>
             </div>
@@ -359,7 +394,7 @@ export default function ReportViewer({
                       <button
                         type="button"
                         onClick={() => onCitationClick?.(indexNum)}
-                        className="mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-50 px-1.5 align-super text-[11px] font-semibold text-blue-700 ring-1 ring-inset ring-blue-600/20 hover:bg-blue-600 hover:text-white transition-colors cursor-pointer"
+                        className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-50 px-1.5 align-super text-[11px] font-semibold text-blue-700 ring-1 ring-inset ring-blue-600/20 hover:bg-blue-600 hover:text-white transition-colors cursor-pointer"
                       >
                         {children}
                       </button>

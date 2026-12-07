@@ -236,7 +236,7 @@ export default function Home() {
   const isEmptyLanding = !displaySession && !isLoadingResearch;
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#F8FAFC] print:block print:h-auto print:overflow-visible print:bg-white">
+    <div className="flex h-screen supports-[height:100dvh]:h-dvh w-full overflow-hidden bg-[#F8FAFC] print:block print:h-auto print:overflow-visible print:bg-white">
       <div data-no-print="true" className="contents">
         <Sidebar
           sessions={sessions}
@@ -269,12 +269,14 @@ export default function Home() {
               </button>
             )}
             <div className="flex items-center gap-2.5 min-w-0">
-              <BookOpen className="h-4 w-4 shrink-0 text-blue-600 lg:hidden" />
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white lg:hidden">
+                <BookOpen className="h-3.5 w-3.5" />
+              </div>
               <div className="min-w-0">
-                <p className="hidden text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400 sm:block">
+                <p className="block text-[11px] font-bold uppercase tracking-[0.12em] text-blue-700">
                   CiteNote Portal
                 </p>
-                <span className="block truncate text-[13px] font-medium text-slate-900 sm:text-sm">
+                <span className="block truncate text-[13px] font-semibold text-slate-900 sm:text-sm">
                   {displaySession ? displaySession.query : 'New Research'}
                 </span>
               </div>
@@ -298,7 +300,7 @@ export default function Home() {
 
         {/* Main Workspace Canvas */}
         <main className="custom-scrollbar flex flex-1 flex-col overflow-x-hidden overflow-y-auto print:block print:overflow-visible print:p-0">
-          <div className="flex-1 px-4 pt-5 pb-4 sm:px-6 sm:pt-5 sm:pb-4 print:p-0">
+          <div className="flex-1 px-3.5 pt-4 pb-4 sm:px-6 sm:pt-5 sm:pb-4 print:p-0">
             <div
               className={`mx-auto w-full space-y-5 print:max-w-none ${
                 isEmptyLanding

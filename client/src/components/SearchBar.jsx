@@ -74,14 +74,18 @@ export default function SearchBar({
       {/* Focused Research Query Composer */}
       <form
         onSubmit={handleFormSubmit}
-        className="group relative rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] transition-all focus-within:border-blue-500/70 focus-within:shadow-[0_10px_28px_rgba(37,99,235,0.08)] focus-within:ring-4 focus-within:ring-blue-500/10"
+        className={`group relative rounded-2xl border border-slate-200/90 bg-white shadow-[0_4px_20px_rgba(15,23,42,0.04)] transition-all focus-within:border-blue-500/70 focus-within:shadow-[0_10px_28px_rgba(37,99,235,0.08)] focus-within:ring-4 focus-within:ring-blue-500/10 ${
+          showEmptySuggestions ? 'p-4 sm:p-5' : 'px-4 py-3'
+        }`}
       >
-        <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
-          <span>Research Query</span>
-          <span className="font-mono text-[11px] font-normal tracking-normal text-slate-400">
-            {query.length}/2000
-          </span>
-        </div>
+        {showEmptySuggestions && (
+          <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+            <span>Research Query</span>
+            <span className="font-mono text-[11px] font-normal tracking-normal text-slate-400">
+              {query.length}/2000
+            </span>
+          </div>
+        )}
 
         <textarea
           id="research-query-input"
@@ -96,7 +100,11 @@ export default function SearchBar({
           className="w-full resize-none bg-transparent py-1 text-base leading-relaxed text-slate-900 placeholder:text-slate-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-65"
         />
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 pt-3">
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 ${
+            showEmptySuggestions ? 'mt-3 pt-3' : 'mt-2 pt-2.5'
+          }`}
+        >
           {/* Search Depth Segmented Control */}
           <div className="flex items-center gap-2.5">
             <div className="inline-flex items-center rounded-xl bg-slate-100 p-1 text-[13px]">

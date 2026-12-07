@@ -28,9 +28,11 @@ function cleanSnippet(rawSnippet) {
     .replace(/\s*\|+\s*/g, ' · ')
     .replace(/\s*-{3,}\s*/g, ' ')
     .replace(/[*_`~]+/g, '')
+    .replace(/^(?:目錄|目次|Table of Contents|Skip to (?:main )?content)\s*[:：·\-–]?\s*/i, '')
     .replace(/(?:\s*·\s*)+/g, ' · ')
+    .replace(/\s*·\s*[-–—•]+\s*/g, ' · ')
     .replace(/\s{2,}/g, ' ')
-    .replace(/^(?:\s*·\s*)+|(?:\s*·\s*)+$/g, '')
+    .replace(/^(?:\s*[·\-–—•]+\s*)+|(?:\s*[·\-–—•]+\s*)+$/g, '')
     .trim();
 }
 
@@ -38,7 +40,7 @@ export default function SourceCards({ sources = [], highlightedIndex = null }) {
   if (!sources.length) return null;
 
   return (
-    <section className="space-y-3">
+    <section id="sources-section" className="scroll-mt-6 space-y-3">
       <div className="flex items-center justify-between">
         <h3 className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-wider text-slate-700">
           <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
@@ -51,7 +53,7 @@ export default function SourceCards({ sources = [], highlightedIndex = null }) {
         </span>
       </div>
 
-      <div className="custom-scrollbar grid gap-3 sm:grid-cols-2 xl:max-h-[calc(100vh-11rem)] xl:grid-cols-1 xl:overflow-y-auto xl:pr-1 print:max-h-none print:grid-cols-2 print:overflow-visible">
+      <div className="custom-scrollbar grid gap-3 p-1 sm:grid-cols-2 xl:max-h-[calc(100vh-11rem)] xl:grid-cols-1 xl:overflow-y-auto xl:px-1.5 xl:py-1.5 print:max-h-none print:grid-cols-2 print:overflow-visible print:p-0">
         {sources.map((source) => {
           const isHighlighted = highlightedIndex === source.index;
           const safeHref = getSafeHref(source.url);
