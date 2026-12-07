@@ -8,6 +8,9 @@
 
 **AI-Powered Research Portal with Real-Time Web Retrieval, Streaming Synthesis & Citation Verification**
 
+[![Live Demo](https://img.shields.io/badge/%F0%9F%9A%80_Live_Demo-cite--note.vercel.app-2563EB?style=for-the-badge&logo=vercel&logoColor=white)](https://cite-note.vercel.app)
+[![Backend API](https://img.shields.io/badge/API-citenote.onrender.com-0D9488?style=for-the-badge&logo=render&logoColor=white)](https://citenote.onrender.com/api/health)
+
 [![React](https://img.shields.io/badge/React-19.3-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8.4-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
@@ -310,11 +313,23 @@ CiteNote/
 
 ---
 
+## 🌐 Live Deployment
+
+| Service | Platform | Live URL |
+| :--- | :--- | :--- |
+| **Frontend Portal** | Vercel | [https://cite-note.vercel.app](https://cite-note.vercel.app) |
+| **Backend API & SSE** | Render | [https://citenote.onrender.com/api/health](https://citenote.onrender.com/api/health) |
+| **Database** | MongoDB Atlas | Cloud-hosted cluster (`Research` collection) |
+
+> **Note:** On the Render Free tier, the backend spins down after 15 minutes of inactivity, so the very first request after idle time may take ~30–50 seconds to wake up.
+
+---
+
 ## 🗺️ Future Enhancements
 
 - **Source-Grounded Follow-Up Q&A:** Ask targeted follow-up questions scoped to an existing saved report and its retrieved sources.
 - **Session Tagging & Folders:** Group saved reports by research domain or project tag inside the Library sidebar.
-- **Production Deployment:** Host `/client` on Vercel and `/server` on Render/Railway with environment-configured CORS.
+- **Saved Report Search Inside Content:** Extend library search beyond query titles to full report Markdown text.
 
 ---
 
