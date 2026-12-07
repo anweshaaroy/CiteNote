@@ -174,6 +174,11 @@ export default function Sidebar({
                           <Clock className="h-3 w-3" />
                           {formatRelativeTime(session.createdAt)}
                         </span>
+                        {session.isPublicDemo && (
+                          <span className="inline-flex items-center rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300 ring-1 ring-inset ring-slate-700">
+                            Sample
+                          </span>
+                        )}
                         {session.searchDepth === 'advanced' && (
                           <span className="inline-flex items-center rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300 ring-1 ring-inset ring-sky-400/25">
                             Deep
@@ -182,16 +187,18 @@ export default function Sidebar({
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      disabled={isDeleting}
-                      onClick={(e) => handleDelete(e, session._id)}
-                      aria-label={`Delete "${session.query}"`}
-                      title="Delete session"
-                      className="mt-0.5 shrink-0 rounded-md p-1 text-slate-500 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-rose-500/15 hover:text-rose-400 transition-all disabled:opacity-40 cursor-pointer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    {!session.isPublicDemo && (
+                      <button
+                        type="button"
+                        disabled={isDeleting}
+                        onClick={(e) => handleDelete(e, session._id)}
+                        aria-label={`Delete "${session.query}"`}
+                        title="Delete session"
+                        className="mt-0.5 shrink-0 rounded-md p-1 text-slate-500 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-rose-500/15 hover:text-rose-400 transition-all disabled:opacity-40 cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                   </div>
                 </li>
               );

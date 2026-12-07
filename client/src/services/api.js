@@ -1,12 +1,45 @@
 import axios from 'axios';
 
 const BASE_URL = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+const CLIENT_ID_STORAGE_KEY = 'citenote_client_id_v1';
+const DEMO_STORAGE_KEY = 'citenote_demo_sessions_v1';
+
+function generateClientId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `cn-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/**
+ * Get or create the browser's persistent anonymous client ID.
+ */
+export function getClientId() {
+  try {
+    const existing = localStorage.getItem(CLIENT_ID_STORAGE_KEY);
+    if (existing && existing.trim()) {
+      return existing.trim();
+    }
+    const created = generateClientId();
+    localStorage.setItem(CLIENT_ID_STORAGE_KEY, created);
+    return created;
+  } catch {
+    return null;
+  }
+}
 
 const apiClient = axios.create({
   baseURL: BASE_URL,
 });
 
-const DEMO_STORAGE_KEY = 'citenote_demo_sessions_v1';
+apiClient.interceptors.request.use((config) => {
+  const clientId = getClientId();
+  if (clientId) {
+    config.headers = config.headers || {};
+    config.headers['X-Client-Id'] = clientId;
+  }
+  return config;
+});
 
 const INITIAL_DEMO_SESSIONS = [
   {
@@ -307,13 +340,19 @@ export async function streamResearch({
   onError,
 }) {
   let response;
+  const clientId = getClientId();
+  const headers = {
+    'Content-Type': 'application/json',
+    Accept: 'text/event-stream',
+  };
+  if (clientId) {
+    headers['X-Client-Id'] = clientId;
+  }
+
   try {
     response = await fetch(`${BASE_URL}/api/research`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'text/event-stream',
-      },
+      headers,
       body: JSON.stringify({ query, searchDepth }),
       signal,
     });

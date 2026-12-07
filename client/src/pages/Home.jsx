@@ -124,6 +124,7 @@ export default function Home() {
                 _id: savedDoc._id,
                 query: savedDoc.query,
                 searchDepth: savedDoc.searchDepth,
+                isPublicDemo: Boolean(savedDoc.isPublicDemo),
                 createdAt: savedDoc.createdAt,
                 durationMs: savedDoc.durationMs,
               },
