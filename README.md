@@ -40,7 +40,8 @@ A full-stack research portal that queries live web sources, streams structured G
 | **Grounded Streaming Synthesis** | Wraps retrieved snippets inside `<web_sources>` delimiters and streams structured Markdown (`Executive Summary`, `Key Findings`, `Detailed Analysis`) via `@google/genai` |
 | **Live SSE Pipeline** | Streams incremental `status`, `sources`, `chunk`, and `result` events over `POST /api/research` using native `fetch()` + `ReadableStream` with `AbortController` cancellation |
 | **Interactive Citation Verification** | Clicking inline `[n]` citation badges smoothly scrolls to and highlights the matching card in the sticky right-hand **Sources** rail; hovering shows a source preview tooltip |
-| **Research Library & History** | Collapsible Midnight Slate sidebar backed by MongoDB Atlas with live keyword filtering, instant session reloading, and single-click deletion |
+| **Research Library & History** | Collapsible Midnight Slate sidebar backed by MongoDB Atlas with live keyword filtering, `Sample` badges for shared demos, instant reload, and owner-only deletion |
+| **Zero-Login Session Isolation** | Generates a browser-persistent anonymous client ID (`X-Client-Id`) so each visitor sees only their own saved searches alongside read-only public sample reports |
 | **Multi-Format Exports** | One-click **Copy Markdown**, **`.md` download** (with appended `## References`), client-side **`.docx`** Word generation (tables & hyperlinks), and print-optimized **PDF** |
 | **Offline Preview Fallback** | Graceful local demo stream fallback in `client/src/services/api.js` when the backend server is offline |
 
@@ -70,7 +71,7 @@ A full-stack research portal that queries live web sources, streams structured G
 
 ### 📐 Breakpoint Strategy
 
-- **Small Mobile (`320px – 639px`):** Single-column portal layout, `100dvh` mobile-safe height, slide-over Library drawer, and a 1-tap `Jump to Sources` pill inside active reports.
+- **Small Mobile (`320px – 639px`):** Single-column portal layout, `100dvh` mobile-safe height, compact saved-report header badge, slide-over Library drawer, `Jump to Sources` pill, and centered mobile footer.
 - **Tablet (`640px – 1023px`):** Two-column Suggested Queries and Source Cards grid with touch-friendly wrapped export toolbars.
 - **Laptop (`1024px – 1279px`):** Persistent collapsible Midnight Slate sidebar alongside the centered Research Portal workspace.
 - **Desktop & Wide (`1280px – 2560px+`):** Split-pane report reading with the sticky right-hand **Sources** verification rail and `1180px` reading container.
@@ -85,20 +86,20 @@ CiteNote uses a layered MERN + SSE architecture connecting a React 19 Vite porta
 +-----------------------------------------------------------------------+
 |                    Client Layer (React 19 + Vite 8)                   |
 |   SearchBar  -->  fetch() + ReadableStream (POST /api/research SSE)   |
-|   ReportViewer + Sticky SourceCards  <--  Sidebar (Axios REST CRUD)   |
+|   ReportViewer + Sticky SourceCards  <--  Sidebar (X-Client-Id CRUD)  |
 +-----------------------------------+-----------------------------------+
-                                    |  Vite /api Proxy (:5174 -> :5000)
+                                    |  /api + X-Client-Id (Proxy/CORS)
                                     v
 +-----------------------------------------------------------------------+
 |                Server Layer (Node >= 22 + Express 5 CJS)              |
-|                  controllers/researchController.js                    |
+|        controllers/researchController.js (Visitor-Scoped CRUD)        |
 +---------+-------------------------+-------------------------+---------+
           |                         |                         |
           v                         v                         v
 +-------------------+     +-------------------+     +-------------------+
 |  tavilyService.js | --> |  geminiService.js | --> | models/Research.js|
 |  Tavily /search   |     |  @google/genai    |     |  MongoDB Atlas    |
-|  1-indexed sources|     |  stream + [n] cite|     |  Atomic persistence|
+|  1-indexed sources|     |  stream + [n] cite|     |  clientId + Demo  |
 +-------------------+     +-------------------+     +-------------------+
 ```
 
@@ -107,7 +108,7 @@ CiteNote uses a layered MERN + SSE architecture connecting a React 19 Vite porta
 1. **Pre-Stream Validation:** Validates `query` (non-empty, max `2000` chars) and `searchDepth` (`basic` | `advanced`) before flushing SSE headers (`400` JSON on invalid input).
 2. **Web Retrieval (`status` -> `sources`):** Emits `"Searching web sources..."`, fetches and normalizes 1-indexed sources from Tavily, then emits `sources` immediately.
 3. **Grounded Synthesis (`status` -> `chunk`):** Emits `"Found N sources, synthesizing report..."` and streams Markdown tokens from `@google/genai` (`generateContentStream`).
-4. **Atomic Persistence (`result`):** Persists `{ query, reportMarkdown, sources, searchDepth, durationMs, createdAt }` to MongoDB Atlas prior to emitting `result`, while `res.on('close')` aborts upstream requests if the user clicks **Stop**.
+4. **Atomic Persistence (`result`):** Persists `{ query, reportMarkdown, sources, searchDepth, durationMs, clientId, isPublicDemo: false, createdAt }` to MongoDB Atlas prior to emitting `result`, while `res.on('close')` aborts upstream requests if the user clicks **Stop**.
 
 ---
 
@@ -178,7 +179,10 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 TAVILY_API_KEY=your_tavily_api_key
 ```
 
-> **Note:** `server/.env` is excluded by `.gitignore` and is never tracked by Git.
+> **Notes:**
+> - `server/.env` is excluded by `.gitignore` and is never tracked by Git.
+> - `CLIENT_URL` supports comma-separated origins (e.g., `http://localhost:5174,https://cite-note.vercel.app`) for CORS.
+> - When hosting the frontend separately (e.g., Vercel → Render), configure `VITE_API_URL` on the client build so API & SSE requests target the deployed backend directly.
 
 ### 3. Run Locally
 
@@ -202,13 +206,15 @@ Open **`http://localhost:5174`** in your browser.
 
 ## 📡 API Reference
 
+All `/api/research` endpoints accept an optional `X-Client-Id` header (automatically sent by the frontend) to isolate visitor libraries without requiring login:
+
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/api/health` | Server health check (`{ "status": "ok" }`) |
-| `POST` | `/api/research` | Runs Tavily search + Gemini stream, persists session, and emits SSE events |
-| `GET` | `/api/research` | Lists saved research session summaries sorted newest-first |
-| `GET` | `/api/research/:id` | Returns full saved Markdown report and sources (`400` / `404` validated) |
-| `DELETE` | `/api/research/:id` | Deletes a saved research session by ObjectId (`{ deleted: true, id }`) |
+| `POST` | `/api/research` | Runs Tavily search + Gemini stream, persists with `clientId`, and emits SSE events |
+| `GET` | `/api/research` | Lists shared `Sample` demos plus sessions matching `X-Client-Id` (newest-first) |
+| `GET` | `/api/research/:id` | Returns a public demo or matching `clientId` report (`400` / `404` validated) |
+| `DELETE` | `/api/research/:id` | Deletes a visitor's own saved session (`403` on public demos or mismatched `clientId`) |
 
 ### SSE Event Contract (`POST /api/research`)
 
@@ -224,7 +230,7 @@ Open **`http://localhost:5174`** in your browser.
 
 ## 🗄️ Database Schema
 
-Each research session is stored in MongoDB Atlas (`server/models/Research.js`) with `{ timestamps: true }` and a descending index `{ createdAt: -1 }`:
+Each research session is stored in MongoDB Atlas (`server/models/Research.js`) with `{ timestamps: true }` and indexes on `createdAt`, `clientId`, and `isPublicDemo`:
 
 ```javascript
 {
@@ -232,6 +238,8 @@ Each research session is stored in MongoDB Atlas (`server/models/Research.js`) w
   reportMarkdown: String,   // Synthesized GFM Markdown with [1], [2] citations
   searchDepth: String,      // 'basic' (Quick) | 'advanced' (Deep)
   durationMs: Number,       // Total end-to-end execution duration in ms
+  clientId: String | null,  // Browser X-Client-Id for per-visitor isolation
+  isPublicDemo: Boolean,    // True for shared read-only Sample reports
   sources: [
     {
       index: Number,        // 1-based citation index matching [n]
@@ -264,6 +272,7 @@ Each research session is stored in MongoDB Atlas (`server/models/Research.js`) w
 - **Server-Side Credentials:** `TAVILY_API_KEY`, `GEMINI_API_KEY`, and `MONGO_URI` stay strictly on the Express backend (`server/.env`) and are never exposed to the browser bundle.
 - **Prompt-Injection Isolation:** Retrieved web snippets are stripped of delimiter tags and wrapped in `<web_sources><source index="n">...</source></web_sources>` with instructions treating snippets strictly as untrusted reference data.
 - **Safe URL & Bounds Validation:** Only `http://` and `https://` links are rendered as clickable links, citation badges `[n]` are validated against `1..sources.length` outside code blocks, and `:id` routes validate Mongoose ObjectIds before querying.
+- **Visitor Privacy & Demo Protection (`X-Client-Id`):** Visitor-created sessions are scoped to their anonymous `clientId` on list/read/delete routes, CORS explicitly whitelists `CLIENT_URL` origins and the `X-Client-Id` header, and shared `isPublicDemo` sample reports return `403` on delete.
 
 ---
 
@@ -284,26 +293,26 @@ CiteNote/
 │       ├── pages/
 │       │   └── Home.jsx             # Portal layout, SSE lifecycle, sticky Sources rail & footer
 │       ├── services/
-│       │   └── api.js               # fetch() SSE stream parser & Axios history API
+│       │   └── api.js               # Persistent clientId, SSE stream parser & Axios CRUD
 │       ├── utils/
 │       │   └── exportDocx.js        # Client-side Markdown-to-DOCX generator
 │       └── components/
-│           ├── Sidebar.jsx          # Collapsible research library, search filter & delete
+│           ├── Sidebar.jsx          # Collapsible library, Sample badges, search filter & delete
 │           ├── SearchBar.jsx        # Query composer, Quick/Deep toggle & SSE stepper
 │           ├── ReportViewer.jsx     # GFM prose, [n] citations & Copy/PDF/.docx/.md bar
 │           └── SourceCards.jsx      # Numbered, clickable source cards with clean snippets
 ├── server/
 │   ├── .env.example                 # Environment variable template
 │   ├── package.json                 # Backend dependencies & start/dev scripts
-│   ├── index.js                     # Express 5 bootstrap, CORS, routes & error middleware
+│   ├── index.js                     # Express 5 bootstrap, CORS (X-Client-Id) & error middleware
 │   ├── config/
 │   │   └── db.js                    # MongoDB Atlas Mongoose connection helper
 │   ├── models/
-│   │   └── Research.js              # Research & embedded Source schema (indexed createdAt)
+│   │   └── Research.js              # Research & Source schema (clientId, isPublicDemo, createdAt)
 │   ├── routes/
 │   │   └── researchRoutes.js        # /api/research Express router
 │   ├── controllers/
-│   │   └── researchController.js    # SSE pipeline orchestration & history CRUD handlers
+│   │   └── researchController.js    # SSE pipeline orchestration & visitor-scoped CRUD handlers
 │   └── services/
 │       ├── tavilyService.js         # Tavily /search client, URL validation & snippet cleaner
 │       └── geminiService.js         # @google/genai grounded synthesis & streaming
