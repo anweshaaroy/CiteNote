@@ -4,7 +4,32 @@ const { searchSources } = require('../services/tavilyService');
 const { synthesizeReportStream } = require('../services/geminiService');
 
 const MAX_QUERY_LENGTH = 2000;
+const MAX_CLIENT_ID_LENGTH = 128;
 const VALID_SEARCH_DEPTHS = new Set(['basic', 'advanced']);
+
+/**
+ * Extract normalized visitor identifier from X-Client-Id request header.
+ */
+function extractClientId(req) {
+  const raw =
+    typeof req.get === 'function' ? req.get('x-client-id') : req.headers?.['x-client-id'];
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > MAX_CLIENT_ID_LENGTH) return null;
+  return trimmed;
+}
+
+/**
+ * Build MongoDB filter limiting sessions to public demos plus the caller's own clientId.
+ */
+function buildVisibilityFilter(clientId) {
+  if (!clientId) {
+    return { isPublicDemo: true };
+  }
+  return {
+    $or: [{ isPublicDemo: true }, { clientId }],
+  };
+}
 
 /**
  * Validate and normalize POST /api/research input prior to SSE header flush.
@@ -39,6 +64,7 @@ async function runResearch(req, res) {
   }
 
   const { query, searchDepth } = parsed;
+  const clientId = extractClientId(req);
   const startedAt = Date.now();
   const abortController = new AbortController();
   let clientClosed = false;
@@ -94,6 +120,8 @@ async function runResearch(req, res) {
       sources,
       searchDepth,
       durationMs,
+      clientId,
+      isPublicDemo: false,
     });
 
     sendEvent('result', savedDoc.toObject());
@@ -113,17 +141,21 @@ async function runResearch(req, res) {
 }
 
 /**
- * List saved research sessions (newest first, summary fields only).
+ * List saved research sessions visible to this visitor (public demos + own sessions).
  */
 async function listResearch(req, res) {
-  const sessions = await Research.find({}, 'query searchDepth durationMs createdAt')
+  const clientId = extractClientId(req);
+  const sessions = await Research.find(
+    buildVisibilityFilter(clientId),
+    'query searchDepth durationMs isPublicDemo createdAt'
+  )
     .sort({ createdAt: -1 })
     .lean();
   res.json(sessions);
 }
 
 /**
- * Fetch a single saved research report by ObjectId.
+ * Fetch a single saved research report by ObjectId if visible to this visitor.
  */
 async function getResearchById(req, res) {
   const { id } = req.params;
@@ -131,7 +163,11 @@ async function getResearchById(req, res) {
     return res.status(400).json({ error: 'Invalid research session ID.' });
   }
 
-  const session = await Research.findById(id).lean();
+  const clientId = extractClientId(req);
+  const session = await Research.findOne({
+    _id: id,
+    ...buildVisibilityFilter(clientId),
+  }).lean();
   if (!session) {
     return res.status(404).json({ error: 'Research session not found.' });
   }
@@ -140,7 +176,7 @@ async function getResearchById(req, res) {
 }
 
 /**
- * Delete a saved research session by ObjectId.
+ * Delete a visitor-owned saved research session by ObjectId (protects public demos).
  */
 async function deleteResearch(req, res) {
   const { id } = req.params;
@@ -148,12 +184,24 @@ async function deleteResearch(req, res) {
     return res.status(400).json({ error: 'Invalid research session ID.' });
   }
 
-  const deleted = await Research.findByIdAndDelete(id).lean();
-  if (!deleted) {
-    return res.status(404).json({ error: 'Research session not found.' });
+  const clientId = extractClientId(req);
+  if (!clientId) {
+    return res.status(403).json({ error: 'Client identifier is required to delete a session.' });
   }
 
-  res.json({ deleted: true, id: String(deleted._id) });
+  const target = await Research.findById(id, 'clientId isPublicDemo').lean();
+  if (!target) {
+    return res.status(404).json({ error: 'Research session not found.' });
+  }
+  if (target.isPublicDemo) {
+    return res.status(403).json({ error: 'Sample reports are shared demos and cannot be deleted.' });
+  }
+  if (target.clientId !== clientId) {
+    return res.status(403).json({ error: 'You can only delete your own research sessions.' });
+  }
+
+  await Research.deleteOne({ _id: id });
+  res.json({ deleted: true, id: String(id) });
 }
 
 module.exports = {

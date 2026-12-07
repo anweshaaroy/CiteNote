@@ -22,6 +22,7 @@ app.use(
       }
       return callback(new Error(`CORS blocked for origin: ${origin}`));
     },
+    allowedHeaders: ['Content-Type', 'X-Client-Id'],
   })
 );
 app.use(express.json());

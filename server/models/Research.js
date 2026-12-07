@@ -22,6 +22,17 @@ const researchSchema = new mongoose.Schema(
       default: 'basic',
     },
     durationMs: { type: Number, default: 0 },
+    clientId: {
+      type: String,
+      default: null,
+      trim: true,
+      index: true,
+    },
+    isPublicDemo: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
   },
   { timestamps: true }
 );
