@@ -65,10 +65,10 @@ export default function Sidebar({
             <BookOpen className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <h1 className="truncate font-serif text-[16px] font-semibold tracking-tight text-white">
+            <h1 className="truncate font-serif text-[17px] font-semibold tracking-tight text-white">
               CiteNote
             </h1>
-            <p className="truncate text-[10px] font-medium uppercase tracking-wider text-slate-400">
+            <p className="truncate text-[10.5px] font-medium uppercase tracking-wider text-slate-400">
               Research Portal
             </p>
           </div>
@@ -89,7 +89,7 @@ export default function Sidebar({
         <button
           type="button"
           onClick={onNewResearch}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-3.5 py-2 text-[13px] font-medium text-white ring-1 ring-inset ring-blue-400/25 shadow-xs hover:bg-blue-500 active:scale-[0.99] transition-all cursor-pointer"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-3.5 py-2.5 text-sm font-medium text-white ring-1 ring-inset ring-blue-400/25 shadow-xs hover:bg-blue-500 active:scale-[0.99] transition-all cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           New Research
@@ -102,7 +102,7 @@ export default function Sidebar({
             value={filterText}
             onChange={(e) => setFilterText(e.target.value)}
             placeholder="Filter research library..."
-            className="w-full rounded-lg border border-slate-800 bg-slate-900/90 py-1.5 pl-8 pr-7 text-xs text-slate-200 placeholder:text-slate-500 focus:border-blue-500/70 focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            className="w-full rounded-lg border border-slate-800 bg-slate-900/90 py-1.5 pl-8 pr-7 text-[13px] text-slate-200 placeholder:text-slate-500 focus:border-blue-500/70 focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           />
           {filterText && (
             <button
@@ -119,9 +119,9 @@ export default function Sidebar({
 
       {/* Session List */}
       <div className="custom-scrollbar flex-1 overflow-y-auto px-2.5 pb-3">
-        <div className="flex items-center justify-between px-2 pb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+        <div className="flex items-center justify-between px-2 pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
           <span>Library</span>
-          <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
+          <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-300">
             {filteredSessions.length}
           </span>
         </div>
@@ -166,10 +166,10 @@ export default function Sidebar({
                     }`}
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="line-clamp-2 text-xs font-medium leading-snug">
+                      <p className="line-clamp-2 text-[13px] font-medium leading-snug">
                         {session.query}
                       </p>
-                      <div className="mt-1.5 flex items-center gap-2 text-[11px] text-slate-400">
+                      <div className="mt-1.5 flex items-center gap-2 text-[11.5px] text-slate-400">
                         <span className="inline-flex items-center gap-1">
                           <Clock className="h-3 w-3" />
                           {formatRelativeTime(session.createdAt)}
@@ -202,7 +202,7 @@ export default function Sidebar({
 
       {/* Footer Status */}
       <div className="border-t border-slate-800 bg-[#0B1120] px-4 py-3">
-        <div className="flex items-center justify-between text-[11px] text-slate-400">
+        <div className="flex items-center justify-between text-xs text-slate-400">
           <span className="inline-flex items-center gap-2 font-medium">
             <span
               className={`h-2 w-2 rounded-full ${

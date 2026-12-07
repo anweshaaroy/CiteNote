@@ -40,13 +40,13 @@ export default function SourceCards({ sources = [], highlightedIndex = null }) {
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-700">
+        <h3 className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-wider text-slate-700">
           <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
             <Link2 className="h-3.5 w-3.5" />
           </span>
           Sources ({sources.length})
         </h3>
-        <span className="text-[11px] text-slate-400 print:hidden">
+        <span className="text-xs text-slate-400 print:hidden">
           Click to open
         </span>
       </div>
@@ -103,12 +103,12 @@ export default function SourceCards({ sources = [], highlightedIndex = null }) {
                   </div>
                 </div>
 
-                <h4 className="line-clamp-2 text-sm font-semibold leading-snug text-slate-900 group-hover:text-blue-700 transition-colors">
+                <h4 className="line-clamp-2 text-[14.5px] font-semibold leading-snug text-slate-900 group-hover:text-blue-700 transition-colors">
                   {source.title}
                 </h4>
 
                 {displaySnippet && (
-                  <p className="line-clamp-3 text-xs leading-relaxed text-slate-600 print:line-clamp-none">
+                  <p className="line-clamp-3 text-[13px] leading-relaxed text-slate-600 print:line-clamp-none">
                     {displaySnippet}
                   </p>
                 )}

@@ -271,10 +271,10 @@ export default function Home() {
             <div className="flex items-center gap-2.5 min-w-0">
               <BookOpen className="h-4 w-4 shrink-0 text-blue-600 lg:hidden" />
               <div className="min-w-0">
-                <p className="hidden text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400 sm:block">
+                <p className="hidden text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400 sm:block">
                   CiteNote Portal
                 </p>
-                <span className="block truncate text-xs font-medium text-slate-900 sm:text-[13px]">
+                <span className="block truncate text-[13px] font-medium text-slate-900 sm:text-sm">
                   {displaySession ? displaySession.query : 'New Research'}
                 </span>
               </div>
@@ -282,14 +282,14 @@ export default function Home() {
           </div>
 
           {isDemoMode ? (
-            <span className="hidden items-center gap-1.5 rounded-full border border-amber-300/80 bg-amber-50 px-3 py-1 text-[11px] font-medium text-amber-900 sm:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-full border border-amber-300/80 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900 sm:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
               UI Preview Mode
             </span>
           ) : (
-            <div className="hidden items-center gap-2 text-[11px] sm:flex">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-600">
-                <FileText className="h-3 w-3 text-slate-400" />
+            <div className="hidden items-center gap-2 text-xs sm:flex">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-medium text-slate-600">
+                <FileText className="h-3.5 w-3.5 text-slate-400" />
                 {sessions.length} Saved {sessions.length === 1 ? 'Report' : 'Reports'}
               </span>
             </div>
@@ -297,20 +297,21 @@ export default function Home() {
         </header>
 
         {/* Main Workspace Canvas */}
-        <main className="custom-scrollbar flex flex-1 flex-col overflow-x-hidden overflow-y-auto px-4 pt-6 pb-4 sm:px-6 sm:pt-7 sm:pb-5 print:block print:overflow-visible print:p-0">
-          <div
-            className={`mx-auto w-full flex-1 space-y-6 print:max-w-none ${
-              isEmptyLanding
-                ? 'flex max-w-3xl flex-col justify-center pb-6'
-                : 'max-w-[1180px]'
-            }`}
-          >
+        <main className="custom-scrollbar flex flex-1 flex-col overflow-x-hidden overflow-y-auto print:block print:overflow-visible print:p-0">
+          <div className="flex-1 px-4 pt-5 pb-4 sm:px-6 sm:pt-5 sm:pb-4 print:p-0">
+            <div
+              className={`mx-auto w-full space-y-5 print:max-w-none ${
+                isEmptyLanding
+                  ? 'flex min-h-full max-w-3xl flex-col justify-center pb-1'
+                  : 'max-w-[1180px]'
+              }`}
+            >
             {isEmptyLanding && (
-              <div className="space-y-2 text-center">
-                <h2 className="font-serif text-3xl font-semibold tracking-tight text-slate-900 sm:text-[38px] leading-tight">
+              <div className="space-y-2.5 text-center">
+                <h2 className="font-serif text-3xl font-semibold tracking-tight text-slate-900 sm:text-[42px] leading-tight">
                   What would you like to research?
                 </h2>
-                <p className="mx-auto max-w-xl text-sm leading-relaxed text-slate-500">
+                <p className="mx-auto max-w-xl text-[15px] leading-relaxed text-slate-500 sm:text-base">
                   Search live web sources, synthesize cited Markdown reports, and manage your research library.
                 </p>
               </div>
@@ -390,49 +391,54 @@ export default function Home() {
                   )}
                 </div>
               )}
+            </div>
           </div>
 
-          {/* Moderate Portal Footer */}
+          {/* Full-Width Moderate Portal Footer */}
           <footer
             data-no-print="true"
-            className={`mx-auto mt-8 w-full border-t border-slate-200/80 pt-4 pb-1 text-xs text-slate-500 ${
-              isEmptyLanding ? 'max-w-3xl' : 'max-w-[1180px]'
-            }`}
+            className="mt-auto w-full shrink-0 border-t border-slate-200/90 bg-white/85 px-4 py-4 text-[13px] text-slate-500 backdrop-blur-sm sm:px-6"
           >
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
-                  <BookOpen className="h-3.5 w-3.5 text-blue-600" />
-                  CiteNote
-                </span>
-                <span className="text-slate-300">•</span>
-                <span>Grounded AI Research Portal</span>
+            <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+                    <BookOpen className="h-4 w-4 text-blue-600" />
+                    CiteNote
+                  </span>
+                  <span className="text-slate-300">•</span>
+                  <span className="text-slate-600">
+                    Grounded AI Research Portal
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[13px] text-slate-500">
+                  <span>Tavily Web Search</span>
+                  <span className="text-slate-300">·</span>
+                  <span>Gemini 3.5</span>
+                  <span className="text-slate-300">·</span>
+                  <span>MongoDB Atlas</span>
+                  <span className="text-slate-300">·</span>
+                  <a
+                    href="https://github.com/anweshaaroy/CiteNote"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-blue-600 transition-colors"
+                  >
+                    GitHub
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
-                <span>Tavily Web Search</span>
-                <span className="text-slate-300">·</span>
-                <span>Gemini 3.5</span>
-                <span className="text-slate-300">·</span>
-                <span>MongoDB Atlas</span>
-                <span className="text-slate-300">·</span>
-                <a
-                  href="https://github.com/anweshaaroy/CiteNote"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-blue-600 transition-colors"
-                >
-                  GitHub
-                  <ExternalLink className="h-3 w-3" />
-                </a>
+              <div className="flex flex-col gap-1 border-t border-slate-100 pt-2 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+                <p>
+                  Reports are synthesized from live web sources — always verify critical claims against primary citations.
+                </p>
+                <p className="shrink-0 font-medium text-slate-500">
+                  © {new Date().getFullYear()} CiteNote · Built by Anwesha Roy
+                </p>
               </div>
-            </div>
-
-            <div className="mt-2 flex flex-col gap-1 text-[11px] text-slate-400 sm:flex-row sm:items-center sm:justify-between">
-              <p>
-                Reports are synthesized from live web sources — always verify critical claims against primary citations.
-              </p>
-              <p className="shrink-0">© {new Date().getFullYear()} CiteNote</p>
             </div>
           </footer>
         </main>
